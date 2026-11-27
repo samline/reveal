@@ -77,7 +77,7 @@
   }
 }
 
-@supports (animation-timeline: view()) {
+@supports ((animation-timeline: view()) and (animation-range: entry)) {
   @media (prefers-reduced-motion: no-preference) {
     :where([data-reveal][data-reveal-scrub]) {
       animation: reveal-scrub linear both;

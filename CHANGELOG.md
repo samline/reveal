@@ -2,6 +2,12 @@
 
 All notable changes to this package. Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions follow [semver](https://semver.org/).
 
+## [Unreleased]
+
+### Fixed
+
+- Scrub mode in `style.css` now also requires `animation-range` support, so browsers that implement `animation-timeline` without `animation-range` keep the element visible instead of scrubbing the whole timeline. The documented `CSS.supports` check includes it too.
+
 ## [1.0.2] - 2026-11-17
 
 ### Fixed

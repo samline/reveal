@@ -67,7 +67,9 @@ test.describe('reveal copyable examples', () => {
 
   test('scrub runs on CSS alone and reports support', async ({ page }) => {
     await openDocument(page, find(revealExamples, 'scrub'))
-    const supported = await page.evaluate(() => CSS.supports('animation-timeline: view()'))
+    const supported = await page.evaluate(() =>
+      CSS.supports('(animation-timeline: view()) and (animation-range: entry)')
+    )
     await expect(page.locator('#support')).toHaveText(supported ? /are supported/ : /stays visible/)
     await expect(page.locator('[data-reveal-scrub]').first()).not.toHaveAttribute(
       'data-reveal-state',

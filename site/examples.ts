@@ -9,7 +9,7 @@ export default [
     description:
       'data-reveal-stagger on the container delays each item that enters with the others, in document order. Items already in view on load are never hidden.',
     files: {
-      html: `<div id="page">
+      html: `<div id="page" tabindex="0" role="region" aria-label="Scrollable page">
   <p class="spacer">Scroll down</p>
   <ul class="grid" data-reveal-stagger="90">
     <li data-reveal>Fast</li>
@@ -41,7 +41,7 @@ autoReveal({ root: document.querySelector('#page') })`,
     description:
       'The value of data-reveal picks the effect. data-reveal-repeat hides an element again when it leaves, so it plays every time it comes back.',
     files: {
-      html: `<div id="page">
+      html: `<div id="page" tabindex="0" role="region" aria-label="Scrollable page">
   <p class="spacer">Scroll down, then back up</p>
   <div class="item" data-reveal="up" data-reveal-repeat>up</div>
   <div class="item" data-reveal="down" data-reveal-repeat>down</div>
@@ -68,7 +68,7 @@ autoReveal({ root: document.querySelector('#page') })`,
     description:
       'data-reveal-scrub ties the effect to the scroll position with a scroll-driven animation, no JavaScript involved. Browsers without animation-timeline show the content as is.',
     files: {
-      html: `<div id="page">
+      html: `<div id="page" tabindex="0" role="region" aria-label="Scrollable page">
   <p class="spacer">Scroll slowly</p>
   <div class="item" data-reveal="zoom" data-reveal-scrub>zoom</div>
   <div class="item" data-reveal="left" data-reveal-scrub>left</div>
@@ -79,13 +79,13 @@ autoReveal({ root: document.querySelector('#page') })`,
       css: `#page { height: 16rem; overflow-y: auto; display: grid; gap: 0.75rem; padding: 1rem; border: 1px solid #ccc; }
 .spacer { min-height: 24rem; margin: 0; }
 .item { padding: 1.25rem; border: 1px solid #ccc; --reveal-range: entry 0% cover 40%; }`,
-      js: `document.querySelector('#support').textContent = CSS.supports('animation-timeline: view()')
+      js: `document.querySelector('#support').textContent = CSS.supports('(animation-timeline: view()) and (animation-range: entry)')
   ? 'Scroll-driven animations are supported here.'
   : 'This browser has no scroll-driven animations, so the content stays visible.'`,
       esm: `import { autoReveal } from '@samline/reveal'
 import '@samline/reveal/style.css'
 
-document.querySelector('#support').textContent = CSS.supports('animation-timeline: view()')
+document.querySelector('#support').textContent = CSS.supports('(animation-timeline: view()) and (animation-range: entry)')
   ? 'Scroll-driven animations are supported here.'
   : 'This browser has no scroll-driven animations, so the content stays visible.'`,
     },

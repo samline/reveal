@@ -4,7 +4,7 @@ import './_shared.css'
 ---
 
 <div class="preview reveal-example">
-  <div class="box" data-preview="scrub" tabindex="0" aria-label="Scrollable scrub effects">
+  <div class="box" data-preview="scrub" tabindex="0" role="region" aria-label="Scrollable scrub effects">
     <p class="spacer">Scroll slowly</p>
     <div class="item" data-reveal="zoom" data-reveal-scrub>
       zoom
@@ -21,7 +21,7 @@ import './_shared.css'
 </div>
 
 <script>
-  document.querySelector('[data-support]')!.textContent = CSS.supports('animation-timeline: view()')
+  document.querySelector('[data-support]')!.textContent = CSS.supports('(animation-timeline: view()) and (animation-range: entry)')
     ? 'Scroll-driven animations are supported here.'
     : 'This browser has no scroll-driven animations, so the content stays visible.'
 </script>

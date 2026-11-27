@@ -22,7 +22,7 @@ const cards = Array.from({ length: 24 }, (_, i) => `Card ${String(i + 1).padStar
       <span>Repeat on every entry</span>
     </label>
   </div>
-  <div class="scroller" tabindex="0" aria-label="Scrollable cards">
+  <div class="scroller" tabindex="0" role="region" aria-label="Scrollable cards">
     {cards.map(name => (
       <div class="card" data-reveal="up">
         {name}

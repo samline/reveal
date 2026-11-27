@@ -35,4 +35,4 @@ The effect variables still apply: `--reveal-distance`, `--reveal-scale` and `--r
 - Other browsers, and visitors with `prefers-reduced-motion: reduce`, see the element as is.
 - Inside a scroll container, the closest scrolling ancestor drives the animation.
 
-To detect support in JavaScript, use `CSS.supports('animation-timeline: view()')`.
+To detect support in JavaScript, use `CSS.supports('(animation-timeline: view()) and (animation-range: entry)')`.

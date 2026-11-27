@@ -6,7 +6,7 @@ const effects = ['up', 'down', 'left', 'right', 'fade', 'zoom'] as const
 ---
 
 <div class="preview reveal-example">
-  <div class="box" data-preview="effects" tabindex="0" aria-label="Scrollable effects">
+  <div class="box" data-preview="effects" tabindex="0" role="region" aria-label="Scrollable effects">
     <p class="spacer">Scroll down, then back up</p>
     {effects.map(effect => (
       <div class="item" data-reveal={effect} data-reveal-repeat>

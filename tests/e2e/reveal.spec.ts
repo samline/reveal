@@ -123,7 +123,9 @@ test('scrub mode follows the scroll position with CSS only', async ({ load, page
     'reveal'
   )
   await page.addStyleTag({ path: css })
-  const supported = await page.evaluate(() => CSS.supports('animation-timeline: view()'))
+  const supported = await page.evaluate(() =>
+    CSS.supports('(animation-timeline: view()) and (animation-range: entry)')
+  )
   const scrub = page.locator('#scrub')
   expect(await scrub.getAttribute('data-reveal-state')).toBeNull()
 
