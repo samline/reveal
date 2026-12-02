@@ -29,13 +29,13 @@ const sections = {
   hero: {
     seoTitle: 'Scroll reveal animations without the flash',
     seoDescription:
-      'Scroll reveals with CSS effects, cascades, repeat and a CSS-only scrub mode. Content in view on load is never hidden, and stays visible without JavaScript.',
+      'Scroll reveals with 12 combinable effects, easing presets, cascades and CSS-only scrub. Content in view on load is never hidden or lost without JavaScript.',
     kicker: 'Reveal on scroll. Never flash.',
     title: project.name,
     // A non-breaking space keeps the last two words together, so no word wraps alone.
     titleAccent: 'Motion that respects the\u00a0page.',
     description:
-      'Add data-reveal and content fades, slides, zooms or blurs in as it scrolls into view, in cascade when it enters together.',
+      'Add data-reveal and content fades, slides, zooms, blurs, rotates or wipes in as it scrolls into view, alone or combined, in cascade when it enters together.',
     descriptionContinuation: 'Install it, scroll the live preview, then read the full reference.',
     footnotes: ['About 2.9 KB gzip', 'Zero dependencies', `${project.license} licensed`],
     compatibilityLabel: 'ONE SMALL SCRIPT. RIGHT AT HOME IN YOUR STACK.',
@@ -94,7 +94,7 @@ const sections = {
         icon: 'brush',
         title: 'Your styles win',
         description: text(
-          'Every rule uses :where(), and effects use translate and scale, so your own transform is never overwritten.'
+          'Every rule uses :where(), and effects use translate, scale, rotate and filter, so your own transform is never overwritten.'
         ),
       },
     },
@@ -126,7 +126,8 @@ const sections = {
       },
       core: {
         label: 'Effects',
-        entrypoint: 'up · down · left · right · fade · zoom · blur',
+        entrypoint:
+          'up · down · left · right · fade · zoom · blur · rotate · wipe-up · wipe-down · wipe-left · wipe-right',
         description: 'Picked with the value of data-reveal.',
       },
       style: {
@@ -216,7 +217,7 @@ const sections = {
       changes: {
         question: text('How do I change the speed or the distance?'),
         answer: text(
-          'Per element with data-reveal-duration, data-reveal-delay and data-reveal-distance, per call with the same options, or for the whole site with the --reveal-duration, --reveal-easing, --reveal-distance, --reveal-scale and --reveal-blur CSS variables.'
+          'Per element with data-reveal-duration, data-reveal-delay and data-reveal-distance, per call with the same options, or for the whole site with the --reveal-duration, --reveal-easing, --reveal-distance, --reveal-scale, --reveal-blur and --reveal-rotate CSS variables.'
         ),
       },
       noscript: {
@@ -228,7 +229,7 @@ const sections = {
       motion: {
         question: text('How is reduced motion handled?'),
         answer: text(
-          'With prefers-reduced-motion: reduce, nothing is hidden or animated, and turning the preference on while browsing shows hidden content at once.'
+          'With prefers-reduced-motion: reduce, nothing is hidden or animated, and turning the preference on while browsing shows hidden content at once. Add data-reveal-reduced="fade" to keep a plain fade instead.'
         ),
       },
       dynamic: {
@@ -246,7 +247,7 @@ const sections = {
       transform: {
         question: text('Will it break my transforms?'),
         answer: text(
-          'No. Effects use the individual translate, scale and filter properties, and the transition only exists while revealing, so your transform and transitions keep working.'
+          'No. Effects use the individual translate, scale, rotate and filter properties, and the transition only exists while revealing, so your transform and transitions keep working.'
         ),
       },
     },

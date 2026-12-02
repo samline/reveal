@@ -16,7 +16,9 @@ Reveal only decides when an element animates in; the stylesheet does the animati
 ## Motion and state
 
 - With `prefers-reduced-motion: reduce` nothing is hidden or animated, and scrub mode shows the element as is.
-- Hidden elements use opacity and the individual `translate`, `scale` and `filter` properties, never `display` or `visibility`, so the page layout does not jump when they appear.
+- Prefer motion-free content? `data-reveal-reduced="fade"` (or `reducedMotion: 'fade'`) keeps elements hidden until they enter under reduced motion, but only their opacity transitions: no movement, scale, rotation, blur or wipe. The default, `show`, shows everything at once. Pages heavy on decorative reveals read better with `reducedMotion: 'fade'`: content still arrives gently instead of all at once. Printing always shows everything.
+- `data-reveal-media` (or `media`) shows an element as is, never hidden, while its media query does not match. Use it to skip animation on small screens.
+- Hidden elements use opacity and the individual `translate`, `scale`, `rotate` and `filter` properties, never `display` or `visibility`, so the page layout does not jump when they appear.
 - `data-reveal-repeat` hides an element again when it leaves the viewport. Use it for decoration, not for text people need to read twice.
 
 ## Screen readers and keyboard

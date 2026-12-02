@@ -1,4 +1,4 @@
-import { autoReveal, reveal, REVEAL_EFFECTS } from '../vanilla/index.js'
+import { autoReveal, reveal, REVEAL_EASINGS, REVEAL_EFFECTS } from '../vanilla/index.js'
 import type { AutoInitController } from '../vanilla/index.js'
 
 /**
@@ -17,6 +17,7 @@ const api = {
   reveal,
   autoReveal,
   effects: REVEAL_EFFECTS,
+  easings: REVEAL_EASINGS,
   /** Start (or restart) automatic revealing. Returns the controller. */
   auto: (options?: Parameters<typeof autoReveal>[0]) => {
     controller?.destroy()

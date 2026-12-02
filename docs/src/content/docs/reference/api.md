@@ -1,7 +1,7 @@
 ---
 title: 'API reference'
 titleAccent: 'reference'
-description: Every @samline/reveal export, reveal, autoReveal, REVEAL_EFFECTS and the window.Reveal browser global, with their arguments and return values.
+description: Every @samline/reveal export, reveal, autoReveal, effects, easings, lifecycle events and the window.Reveal browser global, with arguments and results.
 locale: en
 sidebar:
   group: reference
@@ -48,10 +48,38 @@ controller.destroy() // stop everything
 
 ```js
 import { REVEAL_EFFECTS } from '@samline/reveal'
-// ['up', 'down', 'left', 'right', 'fade', 'zoom', 'blur']
+// ['up', 'down', 'left', 'right', 'fade', 'zoom', 'blur', 'rotate',
+//  'wipe-up', 'wipe-down', 'wipe-left', 'wipe-right']
 ```
 
-`RevealEffect`, `RevealState`, `RevealOptions` and `AutoRevealOptions` are exported as types. `@samline/reveal/vanilla` exports `reveal` as its default export.
+`data-reveal` and the `effect` option also accept several of them separated by spaces.
+
+## REVEAL_EASINGS
+
+```js
+import { REVEAL_EASINGS } from '@samline/reveal'
+// ['smooth', 'snappy', 'spring', 'bounce']
+```
+
+Presets for `data-reveal-easing` and the `easing` option. Any other CSS timing function works too.
+
+## Events and EVENT_PREFIX
+
+`EVENT_PREFIX` is `'reveal:'`. Elements dispatch bubbling `CustomEvent`s with `detail: { animated: boolean }`:
+
+- `reveal:show`: the element is shown, exactly when `onReveal` is called.
+- `reveal:end`: the element becomes `revealed` (after the transition, or right away when it was shown without one), together with `onRevealed`.
+- `reveal:hide`: a `repeat` element is hidden again, together with `onHide`.
+
+```js
+document.addEventListener('reveal:end', event => {
+  console.log(event.target, event.detail.animated)
+})
+```
+
+Nothing fires after the cleanup.
+
+`RevealEffect`, `RevealEasing`, `RevealEventDetail`, `RevealState`, `RevealOptions` and `AutoRevealOptions` are exported as types. `@samline/reveal/vanilla` exports `reveal` as its default export.
 
 ## window.Reveal
 
@@ -64,5 +92,6 @@ The browser bundle (`dist/browser/reveal.global.js`) defines `window.Reveal` and
 | `Reveal.auto(options)`           | Starts, or restarts, the automatic run with `options` and returns its controller |
 | `Reveal.controller`              | The controller of the automatic run, or `null`                                   |
 | `Reveal.effects`                 | `REVEAL_EFFECTS`                                                                 |
+| `Reveal.easings`                 | `REVEAL_EASINGS`                                                                 |
 
 Add `data-manual` to the script tag to skip the automatic start. Calling `Reveal.auto()` before the DOM is ready also replaces it, so a deferred or inline script after the bundle can pass its own options.

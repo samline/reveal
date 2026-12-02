@@ -39,6 +39,15 @@ test.describe('reveal copyable examples', () => {
   const scrollBox = (page: import('@playwright/test').Page, top: number) =>
     page.locator('#page').evaluate((box, y) => box.scrollTo(0, y), top)
 
+  // Scroll in steps so every item enters the viewport on the way down.
+  const scrollThrough = (page: import('@playwright/test').Page) =>
+    page.locator('#page').evaluate(async box => {
+      for (let y = 0; y <= box.scrollHeight; y += 80) {
+        box.scrollTo(0, y)
+        await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))
+      }
+    })
+
   test('the grid waits below the fold, then cascades in document order', async ({ page }) => {
     await openDocument(page, find(revealExamples, 'cascade'))
     const items = page.locator('.grid li')
@@ -54,7 +63,7 @@ test.describe('reveal copyable examples', () => {
 
   test('repeat effects hide when scrolled away and play again on return', async ({ page }) => {
     await openDocument(page, find(revealExamples, 'effects'))
-    const blur = page.locator('[data-reveal="blur"]')
+    const blur = page.locator('[data-reveal="wipe-right"]')
     await expect(blur).toHaveAttribute('data-reveal-state', 'pending')
 
     await scrollBox(page, 10_000)
@@ -74,6 +83,49 @@ test.describe('reveal copyable examples', () => {
     await expect(page.locator('[data-reveal-scrub]').first()).not.toHaveAttribute(
       'data-reveal-state',
       /.*/
+    )
+  })
+
+  test('composed effects and easing presets wait below the fold', async ({ page }) => {
+    await openDocument(page, find(revealExamples, 'compose'))
+    const first = page.locator('[data-reveal="up blur"]')
+    await expect(first).toHaveAttribute('data-reveal-state', 'pending')
+    await expect(page.locator('[data-reveal-easing="spring"]')).toHaveAttribute(
+      'data-reveal-state',
+      'pending'
+    )
+
+    await scrollBox(page, 10_000)
+    await expect(first).not.toHaveAttribute('data-reveal-state', 'pending')
+  })
+
+  test('the status counts reveal:end events and Reset starts over', async ({ page }) => {
+    await openDocument(page, find(revealExamples, 'events'))
+    await expect(page.locator('#status')).toHaveText('Revealed 0 of 6')
+
+    await scrollThrough(page)
+    await expect(page.locator('#status')).toHaveText('Revealed 6 of 6')
+
+    await page.locator('#reset').click()
+    await expect(page.locator('#status')).toHaveText('Revealed 0 of 6')
+    await expect(page.locator('#page [data-reveal]').first()).toHaveAttribute(
+      'data-reveal-state',
+      'pending'
+    )
+  })
+
+  test('conditions: the media example is shown as is when the query does not match', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 360, height: 700 })
+    await openDocument(page, find(revealExamples, 'conditions'))
+    await expect(page.locator('[data-reveal-media]')).toHaveAttribute(
+      'data-reveal-state',
+      'revealed'
+    )
+    await expect(page.locator('[data-reveal-threshold]')).toHaveAttribute(
+      'data-reveal-state',
+      'pending'
     )
   })
 })

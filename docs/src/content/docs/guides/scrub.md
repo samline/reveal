@@ -27,7 +27,7 @@ figure {
 }
 ```
 
-The effect variables still apply: `--reveal-distance`, `--reveal-scale` and `--reveal-blur`. Durations and easing do not, because the scroll position drives the animation.
+Composed effects (`data-reveal="up blur"`), `rotate` and the wipes (`wipe-up fade`) scrub too. The effect variables still apply: `--reveal-distance`, `--reveal-scale`, `--reveal-blur` and `--reveal-rotate`. Easing presets, events and `data-reveal-reduced` belong to the script, so they do not apply to scrub. Durations and easing do not, because the scroll position drives the animation.
 
 ## Support
 

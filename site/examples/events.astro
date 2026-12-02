@@ -1,0 +1,48 @@
+---
+import '../../src/style.css'
+import './_shared.css'
+
+const items = ['One', 'Two', 'Three', 'Four', 'Five', 'Six']
+---
+
+<div class="preview reveal-example">
+  <p class="note" role="status" data-status>
+    Revealed 0 of {items.length}
+  </p>
+  <div class="box" data-preview="events" tabindex="0" role="region" aria-label="Scrollable list">
+    <p class="spacer">Scroll down</p>
+    {items.map(item => (
+      <div class="item" data-reveal>
+        {item}
+      </div>
+    ))}
+  </div>
+</div>
+
+<script>
+  import { autoReveal } from '@samline/reveal'
+  import { preview } from '../../shared/lib/preview'
+
+  // Reset (from the gallery) runs the cleanup and starts this again at zero.
+  preview('events', root => {
+    const box = root.querySelector<HTMLElement>('[data-preview="events"]')!
+    const status = root.querySelector<HTMLElement>('[data-status]')!
+    const total = box.querySelectorAll('[data-reveal]').length
+    let revealed = 0
+    const render = () => (status.textContent = `Revealed ${revealed} of ${total}`)
+    render()
+
+    // Events bubble, so one listener on document sees every element.
+    const onEnd = (event: Event) => {
+      if (!box.contains(event.target as Node)) return
+      revealed += 1
+      render()
+    }
+    document.addEventListener('reveal:end', onEnd)
+    const controller = autoReveal({ scope: box, root: box })
+    return () => {
+      document.removeEventListener('reveal:end', onEnd)
+      controller.destroy()
+    }
+  })
+</script>

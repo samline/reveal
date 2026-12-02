@@ -1,6 +1,6 @@
 # @samline/reveal
 
-Reveal elements as they scroll into view, with CSS effects, cascades, repeat and a CSS-only scrub mode, for vanilla JavaScript, any framework and plain HTML. Content already in view on load is never hidden, and everything stays visible without JavaScript, with reduced motion or when printing.
+Reveal elements as they scroll into view, with 12 combinable CSS effects, easing presets, cascades, repeat, lifecycle events and a CSS-only scrub mode, for vanilla JavaScript, any framework and plain HTML. Content already in view on load is never hidden, and everything stays visible without JavaScript, with reduced motion or when printing.
 
 [Demo](https://samline.github.io/reveal/) · [Examples](https://samline.github.io/reveal/examples/) · [Documentation](https://samline.github.io/reveal/docs/) · [Changelog](CHANGELOG.md)
 
@@ -48,6 +48,9 @@ autoReveal()
   <li data-reveal="fade">80ms later</li>
 </ul>
 <figure data-reveal="zoom" data-reveal-repeat>Zooms in on every entry</figure>
+<p data-reveal="up blur" data-reveal-easing="spring" data-reveal-duration="900">
+  Combined, with a spring
+</p>
 ```
 
 ## HTML / CDN
@@ -76,21 +79,36 @@ The stylesheet only hides elements the script marked `data-reveal-state="pending
 
 ### Effects in CSS
 
-Seven effects (`up`, `down`, `left`, `right`, `fade`, `zoom`, `blur`) tuned with attributes or custom properties. Every rule uses `:where()`, and effects use `translate`, `scale` and `filter`, so your own styles and `transform` always win.
+Twelve effects (`up`, `down`, `left`, `right`, `fade`, `zoom`, `blur`, `rotate`, `wipe-up`, `wipe-down`, `wipe-left`, `wipe-right`) tuned with attributes or custom properties, and combinable with spaces: `data-reveal="up blur"`, one direction and one wipe at most. Every rule uses `:where()`, and effects use `translate`, `scale`, `rotate` and `filter`, so your own styles and `transform` always win.
+
+### Easing presets
+
+`data-reveal-easing` takes `smooth`, `snappy`, `spring` or `bounce`, or any CSS timing function. Use 800 to 1000 ms for `spring` and `bounce`.
 
 ### Cascades, repeat and scrub
 
 `data-reveal-stagger` cascades a container's elements that enter together, in document order. `data-reveal-repeat` plays on every entry. `data-reveal-scrub` follows the scroll position with a CSS scroll-driven animation, no script running.
 
+### Conditions and reduced motion
+
+`data-reveal-media` animates only while a media query matches, and `data-reveal-threshold` and `data-reveal-margin` override the observer per element. With `data-reveal-reduced="fade"`, visitors who prefer reduced motion still get a fade instead of nothing.
+
+### Events
+
+`reveal:show`, `reveal:end` and `reveal:hide` bubble from the element with `detail.animated`, next to the `onReveal`, `onRevealed` and `onHide` callbacks.
+
 ## API at a glance
 
-| API                            | Purpose                                                                   |
-| ------------------------------ | ------------------------------------------------------------------------- |
-| `autoReveal(options?)`         | Reveal every `[data-reveal]`, including elements added later.             |
-| `reveal(target?, options?)`    | Reveal a selector, element or list. Returns a cleanup.                    |
-| `REVEAL_EFFECTS`               | The effect names.                                                         |
-| `data-reveal-*` attributes     | Effect, duration, delay, distance, repeat, stagger and scrub per element. |
-| `--reveal-*` custom properties | Duration, delay, easing, distance, scale, blur and scrub range.           |
+| API                                              | Purpose                                                                                                                                     |
+| ------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------- |
+| `autoReveal(options?)`                           | Reveal every `[data-reveal]`, including elements added later.                                                                               |
+| `reveal(target?, options?)`                      | Reveal a selector, element or list. Returns a cleanup.                                                                                      |
+| `REVEAL_EFFECTS`                                 | The effect names.                                                                                                                           |
+| `REVEAL_EASINGS`                                 | The easing preset names.                                                                                                                    |
+| `data-reveal-*` attributes                       | Effect, duration, delay, distance, easing, repeat, stagger, scrub, threshold, margin, media and reduced per element.                        |
+| `--reveal-*` custom properties                   | Duration, delay, easing, distance, scale, blur, rotate and scrub range.                                                                     |
+| `reveal:show`, `reveal:end`, `reveal:hide`       | Bubbling events with `detail.animated` (`EVENT_PREFIX`).                                                                                    |
+| `easing`, `media`, `reducedMotion`, `onRevealed` | Options next to `effect`, `duration`, `delay`, `distance`, `stagger`, `repeat`, `root`, `rootMargin`, `threshold`, `onReveal` and `onHide`. |
 
 ### Entrypoints
 

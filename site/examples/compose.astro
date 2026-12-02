@@ -1,0 +1,60 @@
+---
+import '../../src/style.css'
+import './_shared.css'
+
+const combined = ['up blur', 'zoom fade', 'left rotate', 'wipe-up fade'] as const
+const easings = ['smooth', 'snappy', 'spring', 'bounce'] as const
+---
+
+<div class="preview reveal-example">
+  <div
+    class="box"
+    data-preview="compose"
+    tabindex="0"
+    role="region"
+    aria-label="Scrollable combinations"
+  >
+    <p class="spacer">Scroll down, then back up</p>
+    <div class="row">
+      {combined.map(effect => (
+        <div class="item" data-reveal={effect} data-reveal-repeat>
+          {effect}
+        </div>
+      ))}
+    </div>
+    <div class="row">
+      {easings.map(easing => (
+        <div
+          class="item"
+          data-reveal="up"
+          data-reveal-easing={easing}
+          data-reveal-duration="900"
+          data-reveal-repeat
+        >
+          {easing}
+        </div>
+      ))}
+    </div>
+  </div>
+</div>
+
+<script>
+  import { autoReveal } from '@samline/reveal'
+  import { preview } from '../../shared/lib/preview'
+
+  preview('compose', root => {
+    const box = root.querySelector<HTMLElement>('[data-preview="compose"]')!
+    return autoReveal({ scope: box, root: box })
+  })
+</script>
+
+<style>
+  .item {
+    --reveal-distance: 1.5rem;
+  }
+  .row {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(8rem, 1fr));
+    gap: 0.75rem;
+  }
+</style>

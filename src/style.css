@@ -14,66 +14,228 @@
  *   --reveal-distance  0.75rem   (up, down, left, right)
  *   --reveal-scale     0.94      (zoom)
  *   --reveal-blur      8px       (blur)
+ *   --reveal-rotate    -3deg     (rotate)
  *   --reveal-range     entry 0% entry 100%   (scrub mode)
  *
- * Individual `translate` and `scale` properties are used, so an element's own
- * `transform` is never overwritten.
+ * data-reveal takes one effect or several separated by spaces (`up blur`):
+ * up, down, left, right, fade, zoom, blur, rotate, wipe-up, wipe-down,
+ * wipe-left, wipe-right. Use one direction and one wipe at most.
+ * data-reveal-easing takes smooth, snappy, spring or bounce.
+ *
+ * Individual `translate`, `scale` and `rotate` properties are used, so an
+ * element's own `transform` is never overwritten. `clip-path` is only set on
+ * wipe elements, and only while they are pending or revealing.
  */
 
-/* Starting point of each effect. */
+/* Starting point of each property family: effects only change what they name. */
 :where([data-reveal]) {
-  --_reveal-translate: 0 var(--reveal-distance, 0.75rem);
+  --_reveal-opacity: 0;
+  --_reveal-translate: 0 0;
   --_reveal-scale: 1;
+  --_reveal-rotate: 0deg;
   --_reveal-filter: none;
+  --_reveal-fade-easing: initial;
 }
 
-:where([data-reveal='down']) {
+:where([data-reveal=''], [data-reveal~='up']) {
+  --_reveal-translate: 0 var(--reveal-distance, 0.75rem);
+}
+
+:where([data-reveal~='down']) {
   --_reveal-translate: 0 calc(var(--reveal-distance, 0.75rem) * -1);
 }
 
-:where([data-reveal='left']) {
+:where([data-reveal~='left']) {
   --_reveal-translate: var(--reveal-distance, 0.75rem) 0;
 }
 
-:where([data-reveal='right']) {
+:where([data-reveal~='right']) {
   --_reveal-translate: calc(var(--reveal-distance, 0.75rem) * -1) 0;
 }
 
-:where([data-reveal='fade'], [data-reveal='zoom'], [data-reveal='blur']) {
-  --_reveal-translate: 0 0;
-}
-
-:where([data-reveal='zoom']) {
+:where([data-reveal~='zoom']) {
   --_reveal-scale: var(--reveal-scale, 0.94);
 }
 
-:where([data-reveal='blur']) {
+:where([data-reveal~='blur']) {
   --_reveal-filter: blur(var(--reveal-blur, 8px));
+}
+
+:where([data-reveal~='rotate']) {
+  --_reveal-rotate: var(--reveal-rotate, -3deg);
+}
+
+/*
+ * Wipes clip only the side that moves: the others extend past the box so
+ * shadows and outlines are not cut, and the leading side starts fully closed.
+ * A wipe alone does not fade; add `fade` to do both. */
+:where([data-reveal~='wipe-up']) {
+  --_reveal-clip: inset(100% -100vmax 0 -100vmax);
+  --_reveal-clip-end: inset(0 -100vmax -100vmax -100vmax);
+  --_reveal-opacity: 1;
+}
+
+:where([data-reveal~='wipe-down']) {
+  --_reveal-clip: inset(0 -100vmax 100% -100vmax);
+  --_reveal-clip-end: inset(-100vmax -100vmax 0 -100vmax);
+  --_reveal-opacity: 1;
+}
+
+:where([data-reveal~='wipe-left']) {
+  --_reveal-clip: inset(-100vmax 0 -100vmax 100%);
+  --_reveal-clip-end: inset(-100vmax -100vmax -100vmax 0);
+  --_reveal-opacity: 1;
+}
+
+:where([data-reveal~='wipe-right']) {
+  --_reveal-clip: inset(-100vmax 100% -100vmax 0);
+  --_reveal-clip-end: inset(-100vmax 0 -100vmax -100vmax);
+  --_reveal-opacity: 1;
+}
+
+:where([data-reveal~='fade']) {
+  --_reveal-opacity: 0;
+}
+
+/* Easing presets. Overshoot would make opacity flicker, so it keeps its own curve. */
+:where([data-reveal][data-reveal-easing='smooth']) {
+  --reveal-easing: cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+:where([data-reveal][data-reveal-easing='snappy']) {
+  --reveal-easing: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+:where([data-reveal][data-reveal-easing='spring']) {
+  --reveal-easing: cubic-bezier(0.34, 1.3, 0.64, 1);
+  --_reveal-fade-easing: cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+:where([data-reveal][data-reveal-easing='bounce']) {
+  --reveal-easing: cubic-bezier(0.16, 1, 0.3, 1);
+  --_reveal-fade-easing: cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+@supports (transition-timing-function: linear(0, 1)) {
+  :where([data-reveal][data-reveal-easing='spring']) {
+    --reveal-easing: linear(
+      0,
+      0.006 1%,
+      0.029 2.25%,
+      0.067 3.5%,
+      0.128 5%,
+      0.268 7.75%,
+      0.559 12.75%,
+      0.683 15%,
+      0.794 17.25%,
+      0.89 19.5%,
+      0.969 21.75%,
+      1.03 24%,
+      1.075 26.25%,
+      1.104 28.5%,
+      1.125 32%,
+      1.121 36%,
+      1.103 39.5%,
+      1.018 52%,
+      0.999 56.5%,
+      0.988 61.25%,
+      0.984 68.75%,
+      0.999 87.25%,
+      1
+    );
+  }
+
+  :where([data-reveal][data-reveal-easing='bounce']) {
+    --reveal-easing: linear(
+      0,
+      0.214 14.7%,
+      0.386 23.7%,
+      0.598 31.9%,
+      0.999 44.7%,
+      0.807 52.6%,
+      0.762 56%,
+      0.747 59.4%,
+      0.758 62.4%,
+      0.793 65.6%,
+      0.999 77.4%,
+      0.961 81.2%,
+      0.949 84.8%,
+      0.956 88%,
+      0.993 95.5%,
+      1
+    );
+  }
 }
 
 /* Hidden until it enters the viewport. Hiding is instant. */
 :where([data-reveal][data-reveal-state='pending']) {
-  opacity: 0;
+  opacity: var(--_reveal-opacity);
   translate: var(--_reveal-translate);
   scale: var(--_reveal-scale);
+  rotate: var(--_reveal-rotate);
   filter: var(--_reveal-filter);
+}
+
+/* clip-path is only declared for wipes: none and inset() cannot be interpolated. */
+:where(
+  :is(
+    [data-reveal~='wipe-up'],
+    [data-reveal~='wipe-down'],
+    [data-reveal~='wipe-left'],
+    [data-reveal~='wipe-right']
+  )[data-reveal-state='pending']
+) {
+  clip-path: var(--_reveal-clip);
 }
 
 /* The transition only exists while revealing, so it never fights your own. */
 :where([data-reveal][data-reveal-state='revealing']) {
-  transition-property: opacity, translate, scale, filter;
+  transition-property: opacity, translate, scale, rotate, filter, clip-path;
   transition-duration: var(--reveal-duration, 600ms);
-  transition-timing-function: var(--reveal-easing, cubic-bezier(0.2, 0.7, 0.2, 1));
+  transition-timing-function:
+    var(--_reveal-fade-easing, var(--reveal-easing, cubic-bezier(0.2, 0.7, 0.2, 1))),
+    var(--reveal-easing, cubic-bezier(0.2, 0.7, 0.2, 1)),
+    var(--reveal-easing, cubic-bezier(0.2, 0.7, 0.2, 1)),
+    var(--reveal-easing, cubic-bezier(0.2, 0.7, 0.2, 1)),
+    var(--reveal-easing, cubic-bezier(0.2, 0.7, 0.2, 1)),
+    var(--_reveal-fade-easing, var(--reveal-easing, cubic-bezier(0.2, 0.7, 0.2, 1)));
   transition-delay: var(--reveal-delay, 0ms);
+}
+
+:where(
+  :is(
+    [data-reveal~='wipe-up'],
+    [data-reveal~='wipe-down'],
+    [data-reveal~='wipe-left'],
+    [data-reveal~='wipe-right']
+  )[data-reveal-state='revealing']
+) {
+  clip-path: var(--_reveal-clip-end);
 }
 
 /* Scrub mode: tied to the scroll position, no JavaScript involved. */
 @keyframes reveal-scrub {
   from {
-    opacity: 0;
+    opacity: var(--_reveal-opacity);
     translate: var(--_reveal-translate);
     scale: var(--_reveal-scale);
+    rotate: var(--_reveal-rotate);
     filter: var(--_reveal-filter);
+  }
+}
+
+/* Only wipes animate clip-path, so other elements keep their own. */
+@keyframes reveal-scrub-wipe {
+  from {
+    opacity: var(--_reveal-opacity);
+    translate: var(--_reveal-translate);
+    scale: var(--_reveal-scale);
+    rotate: var(--_reveal-rotate);
+    filter: var(--_reveal-filter);
+    clip-path: var(--_reveal-clip);
+  }
+  to {
+    clip-path: var(--_reveal-clip-end);
   }
 }
 
@@ -84,17 +246,53 @@
       animation-timeline: view();
       animation-range: var(--reveal-range, entry 0% entry 100%);
     }
+
+    :where(
+      :is(
+        [data-reveal~='wipe-up'],
+        [data-reveal~='wipe-down'],
+        [data-reveal~='wipe-left'],
+        [data-reveal~='wipe-right']
+      )[data-reveal-scrub]
+    ) {
+      animation-name: reveal-scrub-wipe;
+    }
   }
 }
 
 /* Safety nets: never leave content hidden for these visitors. */
 @media (prefers-reduced-motion: reduce) {
-  :where([data-reveal][data-reveal-state='pending'], [data-reveal][data-reveal-state='revealing']) {
+  :where(
+    [data-reveal]:not([data-reveal-reduced='fade'])[data-reveal-state='pending'],
+    [data-reveal]:not([data-reveal-reduced='fade'])[data-reveal-state='revealing']
+  ) {
     opacity: 1;
     translate: none;
     scale: none;
+    rotate: none;
     filter: none;
+    clip-path: none;
     transition: none;
+  }
+
+  /* reducedMotion: 'fade': still hidden and revealed, but only opacity moves. */
+  :where(
+    [data-reveal][data-reveal-reduced='fade'][data-reveal-state='pending'],
+    [data-reveal][data-reveal-reduced='fade'][data-reveal-state='revealing']
+  ) {
+    translate: none;
+    scale: none;
+    rotate: none;
+    filter: none;
+    clip-path: none;
+  }
+
+  :where([data-reveal][data-reveal-reduced='fade'][data-reveal-state='pending']) {
+    opacity: 0;
+  }
+
+  :where([data-reveal][data-reveal-reduced='fade'][data-reveal-state='revealing']) {
+    transition-property: opacity;
   }
 }
 
@@ -103,7 +301,9 @@
     opacity: 1;
     translate: none;
     scale: none;
+    rotate: none;
     filter: none;
+    clip-path: none;
     transition: none;
   }
 }

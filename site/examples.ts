@@ -50,10 +50,144 @@ autoReveal({ root: document.querySelector('#page') })`,
   <div class="item" data-reveal="fade" data-reveal-repeat>fade</div>
   <div class="item" data-reveal="zoom" data-reveal-repeat>zoom</div>
   <div class="item" data-reveal="blur" data-reveal-repeat data-reveal-duration="900">blur, 900ms</div>
+  <div class="item" data-reveal="rotate" data-reveal-repeat>rotate</div>
+  <div class="item" data-reveal="wipe-up" data-reveal-repeat>wipe-up</div>
+  <div class="item" data-reveal="wipe-down" data-reveal-repeat>wipe-down</div>
+  <div class="item" data-reveal="wipe-left" data-reveal-repeat>wipe-left</div>
+  <div class="item" data-reveal="wipe-right" data-reveal-repeat>wipe-right</div>
 </div>`,
       css: `#page { height: 16rem; overflow-y: auto; display: grid; gap: 0.75rem; padding: 1rem; border: 1px solid #ccc; }
 .spacer { min-height: 24rem; margin: 0; }
 .item { padding: 1.25rem; border: 1px solid #ccc; --reveal-distance: 1.5rem; }`,
+      js: `Reveal.auto({ root: document.querySelector('#page') })`,
+      esm: `import { autoReveal } from '@samline/reveal'
+import '@samline/reveal/style.css'
+
+autoReveal({ root: document.querySelector('#page') })`,
+    },
+  },
+  {
+    id: 'compose',
+    tab: 'Compose',
+    title: 'Combine effects and pick an easing',
+    description:
+      'Separate effects with spaces to combine them: data-reveal="up blur". data-reveal-easing picks a preset (smooth, snappy, spring, bounce). Use 800 to 1000 ms for spring and bounce.',
+    files: {
+      html: `<div id="page" tabindex="0" role="region" aria-label="Scrollable page">
+  <p class="spacer">Scroll down, then back up</p>
+  <div class="row">
+    <div class="item" data-reveal="up blur" data-reveal-repeat>up blur</div>
+    <div class="item" data-reveal="zoom fade" data-reveal-repeat>zoom fade</div>
+    <div class="item" data-reveal="left rotate" data-reveal-repeat>left rotate</div>
+    <div class="item" data-reveal="wipe-up fade" data-reveal-repeat>wipe-up fade</div>
+  </div>
+  <div class="row">
+    <div class="item" data-reveal="up" data-reveal-easing="smooth" data-reveal-repeat data-reveal-duration="900">smooth</div>
+    <div class="item" data-reveal="up" data-reveal-easing="snappy" data-reveal-repeat data-reveal-duration="900">snappy</div>
+    <div class="item" data-reveal="up" data-reveal-easing="spring" data-reveal-repeat data-reveal-duration="900">spring</div>
+    <div class="item" data-reveal="up" data-reveal-easing="bounce" data-reveal-repeat data-reveal-duration="900">bounce</div>
+  </div>
+</div>`,
+      css: `#page { height: 16rem; overflow-y: auto; display: grid; gap: 0.75rem; padding: 1rem; border: 1px solid #ccc; }
+.spacer { min-height: 24rem; margin: 0; }
+.row { display: grid; grid-template-columns: repeat(auto-fill, minmax(8rem, 1fr)); gap: 0.75rem; }
+.item { padding: 1.25rem; border: 1px solid #ccc; --reveal-distance: 1.5rem; }`,
+      js: `Reveal.auto({ root: document.querySelector('#page') })`,
+      esm: `import { autoReveal } from '@samline/reveal'
+import '@samline/reveal/style.css'
+
+autoReveal({ root: document.querySelector('#page') })`,
+    },
+  },
+  {
+    id: 'events',
+    tab: 'Events',
+    title: 'Count reveals with lifecycle events',
+    description:
+      'reveal:show, reveal:end and reveal:hide bubble from the element, so one listener on document sees them all. detail.animated is false for elements shown without a transition.',
+    files: {
+      html: `<p id="status" role="status">Revealed 0 of 6</p>
+<div id="page" tabindex="0" role="region" aria-label="Scrollable page">
+  <p class="spacer">Scroll down</p>
+  <div class="item" data-reveal>One</div>
+  <div class="item" data-reveal>Two</div>
+  <div class="item" data-reveal>Three</div>
+  <div class="item" data-reveal>Four</div>
+  <div class="item" data-reveal>Five</div>
+  <div class="item" data-reveal>Six</div>
+</div>
+<button id="reset" type="button">
+  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
+  Reset
+</button>`,
+      css: `#page { height: 16rem; overflow-y: auto; display: grid; gap: 0.75rem; padding: 1rem; border: 1px solid #ccc; }
+.spacer { min-height: 24rem; margin: 0; }
+.item { padding: 1.25rem; border: 1px solid #ccc; }
+#reset { display: inline-flex; align-items: center; gap: 0.5rem; margin-top: 0.75rem; }`,
+      js: `const page = document.querySelector('#page')
+const status = document.querySelector('#status')
+const total = page.querySelectorAll('[data-reveal]').length
+let revealed = 0
+
+const render = () => { status.textContent = 'Revealed ' + revealed + ' of ' + total }
+
+// Events bubble, so one listener on document sees every element.
+document.addEventListener('reveal:end', () => {
+  revealed += 1
+  render()
+})
+
+document.querySelector('#reset').addEventListener('click', () => {
+  revealed = 0
+  render()
+  page.scrollTop = 0
+  Reveal.auto({ root: page })
+})
+
+Reveal.auto({ root: page })`,
+      esm: `import { autoReveal } from '@samline/reveal'
+import '@samline/reveal/style.css'
+
+const page = document.querySelector('#page')
+const status = document.querySelector('#status')
+const total = page.querySelectorAll('[data-reveal]').length
+let revealed = 0
+let controller = autoReveal({ root: page })
+
+const render = () => { status.textContent = 'Revealed ' + revealed + ' of ' + total }
+
+// Events bubble, so one listener on document sees every element.
+document.addEventListener('reveal:end', () => {
+  revealed += 1
+  render()
+})
+
+document.querySelector('#reset').addEventListener('click', () => {
+  revealed = 0
+  render()
+  page.scrollTop = 0
+  controller.destroy()
+  controller = autoReveal({ root: page })
+})`,
+    },
+  },
+  {
+    id: 'conditions',
+    tab: 'Conditions',
+    title: 'Per-element conditions',
+    description:
+      'data-reveal-media only animates while a media query matches, data-reveal-threshold waits for more of the element, and data-reveal-reduced="fade" keeps only a fade, instead of nothing, for visitors who prefer reduced motion.',
+    files: {
+      html: `<div id="page" tabindex="0" role="region" aria-label="Scrollable page">
+  <p class="spacer">Scroll down</p>
+  <div class="item" data-reveal="left" data-reveal-media="(min-width: 40rem)">Animates from 40rem wide, shown as is below</div>
+  <div class="item tall" data-reveal="up" data-reveal-threshold="0.6">Waits until 60% is visible</div>
+  <div class="item" data-reveal="up blur" data-reveal-reduced="fade">Slides and blurs in; only fades under reduced motion</div>
+</div>`,
+      css: `#page { height: 16rem; overflow-y: auto; display: grid; gap: 0.75rem; padding: 1rem; border: 1px solid #ccc; }
+.spacer { min-height: 24rem; margin: 0; }
+.item { padding: 1.25rem; border: 1px solid #ccc; }
+.tall { min-height: 8rem; }`,
       js: `Reveal.auto({ root: document.querySelector('#page') })`,
       esm: `import { autoReveal } from '@samline/reveal'
 import '@samline/reveal/style.css'

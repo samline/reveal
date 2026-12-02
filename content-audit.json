@@ -38,8 +38,26 @@
       },
       {
         "name": "Effects on every entry",
-        "evidence": "test/reveal.test.ts (repeat), tests/e2e/reveal.spec.ts",
+        "evidence": "test/reveal.test.ts (repeat, effect composition), tests/e2e/reveal.spec.ts (wipe, combined effects)",
         "destination": "site/examples/effects.astro",
+        "reviewed": true
+      },
+      {
+        "name": "Combined effects and easing presets",
+        "evidence": "test/reveal.test.ts (effect composition, easing), tests/e2e/examples.spec.ts",
+        "destination": "site/examples/compose.astro",
+        "reviewed": true
+      },
+      {
+        "name": "Lifecycle events",
+        "evidence": "test/reveal.test.ts (lifecycle events), tests/e2e/reveal.spec.ts, tests/e2e/examples.spec.ts",
+        "destination": "site/examples/events.astro",
+        "reviewed": true
+      },
+      {
+        "name": "Per-element conditions",
+        "evidence": "test/reveal.test.ts (media condition, threshold and margin, reduced motion: fade), tests/e2e/reveal.spec.ts",
+        "destination": "site/examples/conditions.astro",
         "reviewed": true
       },
       {
@@ -62,67 +80,67 @@
   "sources": [
     {
       "source": "README.md",
-      "sha256": "cf5ad4e97b4f7dc7e7854817865628133b4d5cd5c3b2fa6de25b5f96f604a851",
+      "sha256": "d5e0654ae6ca36acd9e552f797ae6169a04fcdb29611e2899449c434568c7092",
       "destination": "docs/src/content/docs/index.mdx",
       "reviewed": true
     },
     {
       "source": "src/browser/global.ts",
-      "sha256": "0222b5ec96ffe945f360eb0040171994e3df53c465d05286c673fa950a7717c3",
+      "sha256": "90f25bf991c4467b6f729f68e48060a00a80a83ae659a0441af2f83375a18aec",
       "destination": "docs/src/content/docs/reference/api.md",
       "reviewed": true
     },
     {
       "source": "src/core/index.ts",
-      "sha256": "7d958905f3c8cd58166a02b0211b035f0a63efd669271206a0cefdbe0a2045f4",
+      "sha256": "2304cca2ffffcd4de2ec2ce53428abd3060334575a2556851caa0250a7d0ac38",
       "destination": "docs/src/content/docs/reference/api.md",
       "reviewed": true
     },
     {
       "source": "src/core/reveal.ts",
-      "sha256": "8d9622237f42ae3bce8996c109809698e490ff06418be0003f8dff4961ac0295",
+      "sha256": "134e613e436bb23d4ce3034bc7dfc631f4803b89fa386cc66550399e228c0fcc",
       "destination": "docs/src/content/docs/reference/api.md",
       "reviewed": true
     },
     {
       "source": "src/index.ts",
-      "sha256": "be05fb4a21ddb9f1437d79ebf23041a6c2a57d1ade3f85c7178009cac2deb177",
+      "sha256": "db3e8a5b0cd814416b610944ca297e380094723d5a99e0bc9ce852d7de35f943",
       "destination": "docs/src/content/docs/reference/api.md",
       "reviewed": true
     },
     {
       "source": "src/vanilla/index.ts",
-      "sha256": "5a7498a6f6b8ba10593bf9d3e4bdd896a43e6c8ca8bce81f5effafa38baf264b",
+      "sha256": "7fa9a518fdd202a080b2fe9530760a28d4d5f46a2b5eaca407d052f3ddfe6b70",
       "destination": "docs/src/content/docs/reference/api.md",
       "reviewed": true
     },
     {
       "source": "src/core/reveal.ts",
-      "sha256": "8d9622237f42ae3bce8996c109809698e490ff06418be0003f8dff4961ac0295",
+      "sha256": "134e613e436bb23d4ce3034bc7dfc631f4803b89fa386cc66550399e228c0fcc",
       "destination": "docs/src/content/docs/reference/configuration.md",
       "reviewed": true
     },
     {
       "source": "src/style.css",
-      "sha256": "6514277c24cee6ecd8e3543aa2a4c72e48edf5f5331350de52165e559b813861",
+      "sha256": "16e615b849e73d68024e5b0efd292112d540769e4e630fb08ebf0b2c920921af",
       "destination": "docs/src/content/docs/reference/configuration.md",
       "reviewed": true
     },
     {
       "source": "src/style.css",
-      "sha256": "6514277c24cee6ecd8e3543aa2a4c72e48edf5f5331350de52165e559b813861",
+      "sha256": "16e615b849e73d68024e5b0efd292112d540769e4e630fb08ebf0b2c920921af",
       "destination": "docs/src/content/docs/guides/effects.md",
       "reviewed": true
     },
     {
       "source": "src/style.css",
-      "sha256": "6514277c24cee6ecd8e3543aa2a4c72e48edf5f5331350de52165e559b813861",
+      "sha256": "16e615b849e73d68024e5b0efd292112d540769e4e630fb08ebf0b2c920921af",
       "destination": "docs/src/content/docs/guides/scrub.md",
       "reviewed": true
     },
     {
       "source": "src/core/reveal.ts",
-      "sha256": "8d9622237f42ae3bce8996c109809698e490ff06418be0003f8dff4961ac0295",
+      "sha256": "134e613e436bb23d4ce3034bc7dfc631f4803b89fa386cc66550399e228c0fcc",
       "destination": "docs/src/content/docs/guides/frameworks.md",
       "reviewed": true
     }

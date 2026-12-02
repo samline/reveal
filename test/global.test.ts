@@ -38,6 +38,7 @@ describe('browser global', () => {
     const Reveal = await load('complete')
     expect(Reveal.controller).not.toBeNull()
     expect(Reveal.effects).toContain('blur')
+    expect(Reveal.easings).toContain('spring')
   })
 
   it('keeps a start made by the page before the DOM is ready', async () => {

@@ -152,3 +152,83 @@ test('scrub mode follows the scroll position with CSS only', async ({ load, page
   await page.evaluate(() => window.scrollBy(0, 200))
   await expect.poll(async () => Number(await opacity(page, '#scrub'))).toBe(1)
 })
+
+const below = (inner: string) =>
+  `<div style="height:150vh"></div>${inner}<div style="height:150vh"></div>`
+
+test('a wipe reveals with a clip-path that is gone once revealed', async ({ load, page }) => {
+  await load(
+    below(
+      '<div id="wipe" data-reveal="wipe-up" data-reveal-duration="100" style="height:100px">Wipe</div>'
+    ),
+    'reveal'
+  )
+  await page.addStyleTag({ path: css })
+  const wipe = page.locator('#wipe')
+  const clip = () => wipe.evaluate(el => getComputedStyle(el).clipPath)
+
+  await expect(wipe).toHaveAttribute('data-reveal-state', 'pending')
+  expect(await clip()).toContain('inset')
+  // A wipe alone does not fade.
+  expect(await opacity(page, '#wipe')).toBe('1')
+
+  await wipe.scrollIntoViewIfNeeded()
+  await expect(wipe).toHaveAttribute('data-reveal-state', 'revealed')
+  expect(await clip()).toBe('none')
+})
+
+test('combined effects apply each property family', async ({ load, page }) => {
+  await load(
+    below('<div id="both" data-reveal="up blur rotate" style="height:100px">Both</div>'),
+    'reveal'
+  )
+  await page.addStyleTag({ path: css })
+  await expect(page.locator('#both')).toHaveAttribute('data-reveal-state', 'pending')
+  const style = await page.locator('#both').evaluate(el => {
+    const computed = getComputedStyle(el)
+    return { translate: computed.translate, filter: computed.filter, rotate: computed.rotate }
+  })
+  expect(style.translate).toMatch(/^0px 12px/)
+  expect(style.filter).toContain('blur')
+  expect(style.rotate).not.toBe('none')
+})
+
+test('reduced motion: fade still hides, but only opacity changes', async ({ load, page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await load(
+    below(
+      '<div id="calm" data-reveal="up blur" data-reveal-reduced="fade" style="height:100px">Calm</div>'
+    ),
+    'reveal'
+  )
+  await page.addStyleTag({ path: css })
+  const calm = page.locator('#calm')
+  await expect(calm).toHaveAttribute('data-reveal-state', 'pending')
+  expect(await opacity(page, '#calm')).toBe('0')
+  expect(await calm.evaluate(el => getComputedStyle(el).translate)).toBe('none')
+  expect(await calm.evaluate(el => getComputedStyle(el).filter)).toBe('none')
+
+  await calm.scrollIntoViewIfNeeded()
+  await expect(calm).toHaveAttribute('data-reveal-state', 'revealed')
+  await expect.poll(() => opacity(page, '#calm')).toBe('1')
+})
+
+test('lifecycle events bubble from the element', async ({ load, page }) => {
+  await load(
+    below('<div id="evt" data-reveal data-reveal-duration="100" style="height:100px">Event</div>'),
+    'reveal'
+  )
+  await page.addStyleTag({ path: css })
+  await page.evaluate(() => {
+    const log: string[] = []
+    Object.assign(window, { log })
+    ;['show', 'end'].forEach(name =>
+      document.addEventListener(`reveal:${name}`, event =>
+        log.push(`${name}:${(event as CustomEvent).detail.animated}`)
+      )
+    )
+  })
+  await page.locator('#evt').scrollIntoViewIfNeeded()
+  await expect(page.locator('#evt')).toHaveAttribute('data-reveal-state', 'revealed')
+  expect(await page.evaluate(() => (window as any).log)).toEqual(['show:true', 'end:true'])
+})

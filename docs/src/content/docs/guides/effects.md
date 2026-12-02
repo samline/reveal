@@ -25,6 +25,39 @@ Every effect starts from a hidden state and transitions to the element's normal 
 }
 ```
 
+## Combine effects
+
+Separate effects with spaces. Each property family is independent, so the order does not matter:
+
+```html
+<h2 data-reveal="up blur">Slides up and sharpens</h2>
+<img data-reveal="zoom fade" alt="" src="photo.jpg" />
+<p data-reveal="left rotate">Slides in with a slight turn</p>
+```
+
+Use one direction (`up`, `down`, `left`, `right`) and one wipe at most; `up left` is not supported. `rotate` starts at `--reveal-rotate` (default `-3deg`).
+
+## Wipes
+
+`wipe-up`, `wipe-down`, `wipe-left` and `wipe-right` uncover the element with a `clip-path`. A wipe alone does not fade, so add `fade` for both:
+
+```html
+<figure data-reveal="wipe-up">Uncovered from the bottom</figure>
+<figure data-reveal="wipe-left fade">Uncovered from the right, fading in</figure>
+```
+
+`clip-path` is only set on wipe elements while they are pending or revealing, so your own `clip-path` is untouched once they are revealed.
+
+## Easing presets
+
+`data-reveal-easing` (or the `easing` option) takes `smooth` (the default), `snappy`, `spring` or `bounce`. Springs and bounces need room to settle: use 800 to 1000 ms. Opacity and wipes keep a curve without overshoot, so they never flicker or re-cover.
+
+```html
+<li data-reveal data-reveal-easing="spring" data-reveal-duration="900">Springs in</li>
+```
+
+Any other value is a CSS timing function, set as `--reveal-easing`: `data-reveal-easing="cubic-bezier(0.7, 0, 0.3, 1)"`. Without JavaScript, the preset attributes still work in CSS.
+
 ## Your own starting point
 
 Elements waiting to enter have `data-reveal-state="pending"`. Style that state to change where an effect starts. The stylesheet uses `:where()`, so your rule wins without `!important`:
@@ -38,18 +71,18 @@ Elements waiting to enter have `data-reveal-state="pending"`. Style that state t
 }
 ```
 
-During the reveal, the stylesheet transitions `opacity`, `translate`, `scale` and `filter`. To animate other properties, add them while revealing:
+During the reveal, the stylesheet transitions `opacity`, `translate`, `scale`, `rotate`, `filter` and `clip-path`. To animate other properties, add them while revealing:
 
 ```css
 .card[data-reveal-state='pending'] {
-  rotate: -4deg;
+  background-color: transparent;
 }
 .card[data-reveal-state='revealing'] {
-  transition-property: opacity, translate, scale, filter, rotate;
+  transition-property: opacity, translate, scale, rotate, filter, clip-path, background-color;
 }
 ```
 
-Effects use the individual `translate`, `scale` and `filter` properties, never `transform`, so an element's own `transform` keeps working.
+Effects use the individual `translate`, `scale`, `rotate` and `filter` properties, never `transform`, so an element's own `transform` keeps working.
 
 ## Cascades
 
@@ -77,6 +110,10 @@ reveal('.stat', {
   onHide: stat => stat.classList.remove('is-counting'),
 })
 ```
+
+## Per-element conditions
+
+`data-reveal-threshold` and `data-reveal-margin` override `threshold` and `rootMargin` for one element. `data-reveal-media="(min-width: 40rem)"` animates it only while the query matches; otherwise it is shown as is, and a pending element is shown when the query stops matching.
 
 ## When reveals start
 

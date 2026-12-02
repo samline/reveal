@@ -1,0 +1,41 @@
+---
+import '../../src/style.css'
+import './_shared.css'
+---
+
+<div class="preview reveal-example">
+  <div
+    class="box"
+    data-preview="conditions"
+    tabindex="0"
+    role="region"
+    aria-label="Scrollable conditions"
+  >
+    <p class="spacer">Scroll down</p>
+    <div class="item" data-reveal="left" data-reveal-media="(min-width: 40rem)">
+      Animates from 40rem wide, shown as is below
+    </div>
+    <div class="item tall" data-reveal="up" data-reveal-threshold="0.6">
+      Waits until 60% is visible
+    </div>
+    <div class="item" data-reveal="up blur" data-reveal-reduced="fade">
+      Slides and blurs in; only fades under reduced motion
+    </div>
+  </div>
+</div>
+
+<script>
+  import { autoReveal } from '@samline/reveal'
+  import { preview } from '../../shared/lib/preview'
+
+  preview('conditions', root => {
+    const box = root.querySelector<HTMLElement>('[data-preview="conditions"]')!
+    return autoReveal({ scope: box, root: box })
+  })
+</script>
+
+<style>
+  .tall {
+    min-height: 8rem;
+  }
+</style>

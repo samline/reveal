@@ -1,8 +1,23 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import revealDefault, { REVEAL_EFFECTS, autoReveal, reveal } from '../src/index.js'
+import revealDefault, {
+  EVENT_PREFIX,
+  REVEAL_EASINGS,
+  REVEAL_EFFECTS,
+  autoReveal,
+  reveal,
+} from '../src/index.js'
 import * as vanilla from '../src/vanilla/index.js'
-import { el, emit, installMock, installMotion, setReducedMotion, state, tick } from './helpers.js'
+import {
+  MockObserver,
+  el,
+  emit,
+  installMock,
+  installMotion,
+  setReducedMotion,
+  state,
+  tick,
+} from './helpers.js'
 
 beforeEach(() => {
   installMock()
@@ -150,7 +165,22 @@ describe('settings', () => {
   })
 
   it('exposes the effect list', () => {
-    expect(REVEAL_EFFECTS).toEqual(['up', 'down', 'left', 'right', 'fade', 'zoom', 'blur'])
+    expect(REVEAL_EFFECTS).toEqual([
+      'up',
+      'down',
+      'left',
+      'right',
+      'fade',
+      'zoom',
+      'blur',
+      'rotate',
+      'wipe-up',
+      'wipe-down',
+      'wipe-left',
+      'wipe-right',
+    ])
+    expect(REVEAL_EASINGS).toEqual(['smooth', 'snappy', 'spring', 'bounce'])
+    expect(EVENT_PREFIX).toBe('reveal:')
     expect(revealDefault).toBe(reveal)
     expect(vanilla.default).toBe(reveal)
   })
@@ -337,5 +367,390 @@ describe('autoReveal', () => {
     expect(state(inside)).toBe('pending')
     expect(state(outside)).toBeNull()
     controller.destroy()
+  })
+})
+
+describe('effect composition', () => {
+  it('keeps a valid list of effects and falls back when any token is unknown', () => {
+    const composed = el({ 'data-reveal': 'up blur' })
+    const wipe = el({ 'data-reveal': '  wipe-left   fade ' })
+    const unknown = el({ 'data-reveal': 'up spin' })
+    const stop = reveal([composed, wipe, unknown], { effect: 'zoom fade' })
+
+    expect(composed.getAttribute('data-reveal')).toBe('up blur')
+    expect(wipe.getAttribute('data-reveal')).toBe('  wipe-left   fade ')
+    expect(unknown.getAttribute('data-reveal')).toBe('zoom fade')
+    stop()
+    expect(unknown.getAttribute('data-reveal')).toBe('up spin')
+  })
+})
+
+describe('easing', () => {
+  it('applies presets as an attribute and custom easings as a variable, with undo', () => {
+    const preset = el()
+    const custom = el()
+    const attribute = el({ 'data-reveal': '', 'data-reveal-easing': 'ease-in-out' })
+    const own = el({ 'data-reveal': '', 'data-reveal-easing': 'snappy' })
+    const stopPreset = reveal(preset, { easing: 'spring' })
+    const stopCustom = reveal(custom, { easing: 'cubic-bezier(0.1, 0.2, 0.3, 0.4)' })
+    const stopOthers = reveal([attribute, own], { easing: 'bounce' })
+
+    expect(preset.getAttribute('data-reveal-easing')).toBe('spring')
+    expect(preset.style.getPropertyValue('--reveal-easing')).toBe('')
+    expect(custom.style.getPropertyValue('--reveal-easing')).toBe(
+      'cubic-bezier(0.1, 0.2, 0.3, 0.4)'
+    )
+    expect(attribute.style.getPropertyValue('--reveal-easing')).toBe('ease-in-out')
+    expect(own.getAttribute('data-reveal-easing')).toBe('snappy')
+
+    stopPreset()
+    stopCustom()
+    stopOthers()
+    expect(preset.hasAttribute('data-reveal-easing')).toBe(false)
+    expect(custom.style.getPropertyValue('--reveal-easing')).toBe('')
+    expect(attribute.style.getPropertyValue('--reveal-easing')).toBe('')
+    expect(own.getAttribute('data-reveal-easing')).toBe('snappy')
+  })
+})
+
+describe('threshold and margin per element', () => {
+  it('observes elements with different settings separately', () => {
+    const plain = el()
+    const half = el({ 'data-reveal': '', 'data-reveal-threshold': '0.5' })
+    const margin = el({
+      'data-reveal': '',
+      'data-reveal-margin': '10px',
+      'data-reveal-threshold': '3',
+    })
+    reveal([plain, half, margin], { rootMargin: '5px' })
+
+    const options = MockObserver.instances.map(o => [
+      o.options.rootMargin,
+      [o.options.threshold].flat()[0],
+    ])
+    expect(options).toContainEqual(['5px', 0])
+    expect(options).toContainEqual(['5px', 0.5])
+    expect(options).toContainEqual(['10px', 1])
+    expect(MockObserver.instances.filter(o => o.observed.size > 0)).toHaveLength(3)
+  })
+})
+
+describe('media condition', () => {
+  const queries = new Map<string, { matches: boolean; listeners: Set<() => void> }>()
+  const stubMedia = () =>
+    vi.stubGlobal('matchMedia', (query: string) => {
+      const entry = queries.get(query) ?? { matches: false, listeners: new Set<() => void>() }
+      queries.set(query, entry)
+      return {
+        get matches() {
+          return entry.matches
+        },
+        media: query,
+        addEventListener: (_: string, fn: () => void) => entry.listeners.add(fn),
+        removeEventListener: (_: string, fn: () => void) => entry.listeners.delete(fn),
+      }
+    })
+  const setMedia = (query: string, matches: boolean) => {
+    const entry = queries.get(query)!
+    entry.matches = matches
+    entry.listeners.forEach(fn => fn())
+  }
+
+  beforeEach(() => {
+    queries.clear()
+    stubMedia()
+  })
+
+  it('shows elements as is while the query does not match', () => {
+    const node = el({ 'data-reveal': '', 'data-reveal-media': '(min-width: 40rem)' })
+    const onReveal = vi.fn()
+    reveal(node, { onReveal })
+    emit(node, 'below')
+    expect(state(node)).toBe('revealed')
+    expect(onReveal).toHaveBeenCalledTimes(1)
+  })
+
+  it('hides while the query matches and shows pending elements when it stops matching', async () => {
+    const query = '(min-width: 40rem)'
+    queries.set(query, { matches: true, listeners: new Set() })
+    const pendingNode = el({ 'data-reveal': '' })
+    const movingNode = el({ 'data-reveal': '' })
+    const events: string[] = []
+    pendingNode.addEventListener('reveal:end', () => events.push('pending'))
+    movingNode.addEventListener('reveal:end', () => events.push('moving'))
+    const stop = reveal([pendingNode, movingNode], { media: query })
+
+    emit(pendingNode, 'below')
+    emit(movingNode, 'below')
+    emit(movingNode, 'in')
+    await tick()
+    expect(state(pendingNode)).toBe('pending')
+    expect(state(movingNode)).toBe('revealing')
+
+    setMedia(query, false)
+    expect(state(pendingNode)).toBe('revealed')
+    expect(state(movingNode)).toBe('revealed')
+    expect(events.sort()).toEqual(['moving', 'pending'])
+
+    // Matching again leaves revealed elements alone.
+    setMedia(query, true)
+    expect(state(pendingNode)).toBe('revealed')
+
+    stop()
+    expect(queries.get(query)!.listeners.size).toBe(0)
+  })
+
+  it('repeat: matching, then not, then matching again keeps what was shown and hides on exit', async () => {
+    const query = '(min-width: 40rem)'
+    queries.set(query, { matches: true, listeners: new Set() })
+    const node = el({ 'data-reveal': '', 'data-reveal-repeat': '' })
+    const ends: boolean[] = []
+    node.addEventListener('reveal:end', event => ends.push((event as CustomEvent).detail.animated))
+    reveal(node, { media: query })
+    emit(node, 'below')
+    expect(state(node)).toBe('pending')
+
+    setMedia(query, false)
+    expect(state(node)).toBe('revealed')
+    expect(ends).toEqual([false])
+    emit(node, 'in')
+    emit(node, 'below')
+    expect(state(node)).toBe('revealed')
+
+    setMedia(query, true)
+    expect(state(node)).toBe('revealed')
+    emit(node, 'in')
+    emit(node, 'below')
+    expect(state(node)).toBe('pending')
+  })
+
+  it('reports a snap during the transition as not animated', async () => {
+    const query = '(min-width: 40rem)'
+    queries.set(query, { matches: true, listeners: new Set() })
+    const node = el()
+    const ends: boolean[] = []
+    node.addEventListener('reveal:end', event => ends.push((event as CustomEvent).detail.animated))
+    reveal(node, { media: query })
+    emit(node, 'below')
+    emit(node, 'in')
+    await tick()
+    setMedia(query, false)
+    expect(ends).toEqual([false])
+  })
+
+  it('ignores a change that keeps matching and works without matchMedia', () => {
+    const query = '(min-width: 40rem)'
+    queries.set(query, { matches: true, listeners: new Set() })
+    const node = el({ 'data-reveal': '', 'data-reveal-media': query })
+    reveal(node)
+    emit(node, 'below')
+    setMedia(query, true)
+    expect(state(node)).toBe('pending')
+
+    vi.stubGlobal('matchMedia', undefined)
+    const other = el({ 'data-reveal': '', 'data-reveal-media': '(min-width: 1px)' })
+    reveal(other)
+    emit(other, 'below')
+    expect(state(other)).toBe('pending')
+  })
+})
+
+describe('reduced motion: fade', () => {
+  it('keeps hiding and revealing when the mode is fade', async () => {
+    installMotion(true)
+    const faded = el({ 'data-reveal': '' })
+    const shown = el({ 'data-reveal': '' })
+    const attribute = el({ 'data-reveal': '', 'data-reveal-reduced': 'show' })
+    const stop = reveal(faded, { reducedMotion: 'fade' })
+    reveal([shown, attribute])
+    reveal(attribute, { reducedMotion: 'fade' })
+
+    expect(faded.getAttribute('data-reveal-reduced')).toBe('fade')
+    expect(attribute.getAttribute('data-reveal-reduced')).toBe('show')
+    emit(faded, 'below')
+    emit(shown, 'below')
+    emit(attribute, 'below')
+    expect(state(faded)).toBe('pending')
+    expect(state(shown)).toBe('revealed')
+    expect(state(attribute)).toBe('revealed')
+
+    emit(faded, 'in')
+    await tick()
+    expect(state(faded)).toBe('revealing')
+    vi.advanceTimersByTime(60)
+    expect(state(faded)).toBe('revealed')
+
+    stop()
+    expect(faded.hasAttribute('data-reveal-reduced')).toBe(false)
+  })
+
+  it('leaves fade elements pending when the preference turns on, and hides them again', () => {
+    const faded = el({ 'data-reveal': '', 'data-reveal-reduced': 'fade', 'data-reveal-repeat': '' })
+    const plain = el({ 'data-reveal': '', 'data-reveal-repeat': '' })
+    reveal([faded, plain])
+    emit(faded, 'below')
+    emit(plain, 'below')
+
+    setReducedMotion(true)
+    expect(state(faded)).toBe('pending')
+    expect(state(plain)).toBe('revealed')
+  })
+})
+
+describe('lifecycle events', () => {
+  const listeners: Array<() => void> = []
+  afterEach(() => listeners.splice(0).forEach(remove => remove()))
+
+  const record = (node: Element, onRevealed?: (element: Element) => void) => {
+    const log: Array<[string, boolean]> = []
+    ;['show', 'end', 'hide'].forEach(name => {
+      const listener = (event: Event) =>
+        log.push([name, (event as CustomEvent<{ animated: boolean }>).detail.animated])
+      document.addEventListener(`reveal:${name}`, listener)
+      listeners.push(() => document.removeEventListener(`reveal:${name}`, listener))
+    })
+    return { log, node, onRevealed }
+  }
+
+  it('dispatches show, end and hide in order with detail.animated', async () => {
+    const node = el({ 'data-reveal': '', 'data-reveal-repeat': '' })
+    const calls: string[] = []
+    const { log } = record(node)
+    reveal(node, {
+      onReveal: () => calls.push('onReveal'),
+      onRevealed: () => calls.push('onRevealed'),
+      onHide: () => calls.push('onHide'),
+    })
+
+    emit(node, 'below')
+    emit(node, 'in')
+    await tick()
+    expect(log).toEqual([['show', true]])
+    vi.advanceTimersByTime(60)
+    emit(node, 'below')
+    expect(log).toEqual([
+      ['show', true],
+      ['end', true],
+      ['hide', false],
+    ])
+    expect(calls).toEqual(['onReveal', 'onRevealed', 'onHide'])
+  })
+
+  it('reports instant reveals as not animated', () => {
+    const node = el()
+    const { log } = record(node)
+    const onRevealed = vi.fn()
+    reveal(node, { onRevealed })
+    emit(node, 'in')
+    expect(log).toEqual([
+      ['show', false],
+      ['end', false],
+    ])
+    expect(onRevealed).toHaveBeenCalledWith(node)
+  })
+
+  it('reveals hidden elements with callbacks and events when reduced motion turns on', () => {
+    const node = el()
+    const { log } = record(node)
+    const onReveal = vi.fn()
+    const onRevealed = vi.fn()
+    reveal(node, { onReveal, onRevealed })
+    emit(node, 'below')
+    expect(onReveal).not.toHaveBeenCalled()
+
+    setReducedMotion(true)
+    expect(onReveal).toHaveBeenCalledWith(node)
+    expect(onRevealed).toHaveBeenCalledWith(node)
+    expect(log).toEqual([
+      ['show', false],
+      ['end', false],
+    ])
+  })
+
+  it('fires nothing after cleanup', async () => {
+    const node = el()
+    const { log } = record(node)
+    const onRevealed = vi.fn()
+    const stop = reveal(node, { onRevealed })
+    emit(node, 'below')
+    emit(node, 'in')
+    await tick()
+    log.length = 0
+    stop()
+    vi.advanceTimersByTime(100)
+    expect(log).toEqual([])
+    expect(onRevealed).not.toHaveBeenCalled()
+  })
+})
+
+describe('robustness', () => {
+  it('falls back to the option when data-reveal-margin is rejected by the observer', () => {
+    class Strict extends MockObserver {
+      constructor(callback: IntersectionObserverCallback, options: IntersectionObserverInit = {}) {
+        if (!/^(-?\d+(px|%)\s*)+$/.test(options.rootMargin ?? '')) throw new SyntaxError('bad')
+        super(callback, options)
+      }
+    }
+    vi.stubGlobal('IntersectionObserver', Strict)
+    const bad = el({ 'data-reveal': '', 'data-reveal-margin': 'foo' })
+    const worse = el({ 'data-reveal': '', 'data-reveal-margin': '10' })
+    const good = el({ 'data-reveal': '', 'data-reveal-margin': '8px' })
+    expect(() => reveal([bad, worse, good], { rootMargin: '4px' })).not.toThrow()
+
+    const margins = MockObserver.instances
+      .filter(o => o.observed.size > 0)
+      .map(o => o.options.rootMargin)
+    expect(margins.sort()).toEqual(['4px', '8px'])
+    emit(bad, 'below')
+    expect(state(bad)).toBe('pending')
+  })
+
+  it('undoes everything and returns a no-op when the option margin is rejected', () => {
+    class Strict extends MockObserver {
+      constructor(callback: IntersectionObserverCallback, options: IntersectionObserverInit = {}) {
+        if (options.rootMargin === 'foo') throw new SyntaxError('bad')
+        super(callback, options)
+      }
+    }
+    vi.stubGlobal('IntersectionObserver', Strict)
+    const node = el({ 'data-reveal': '', 'data-reveal-duration': '300' })
+    let stop: () => void = () => {}
+    expect(() => (stop = reveal(node, { rootMargin: 'foo', effect: 'zoom' }))).not.toThrow()
+    expect(node.getAttribute('data-reveal')).toBe('')
+    expect(node.style.getPropertyValue('--reveal-duration')).toBe('')
+    expect(node.hasAttribute('data-reveal-state')).toBe(false)
+    expect(() => stop()).not.toThrow()
+  })
+
+  it('does not touch an element whose call was destroyed before the cascade ran', async () => {
+    const node = el({ 'data-reveal': '', 'data-reveal-stagger': '50' })
+    const other = el({ 'data-reveal': '' })
+    const stop = reveal([node, other], { stagger: 50 })
+    emit(node, 'below')
+    emit(other, 'below')
+    emit(node, 'in')
+    emit(other, 'in')
+    stop()
+    other.style.setProperty('--reveal-delay', '7ms')
+    await tick()
+    expect(other.style.getPropertyValue('--reveal-delay')).toBe('7ms')
+    expect(state(node)).toBeNull()
+  })
+
+  it('shows a revealing element, not animated, when reduced motion turns on mid-transition', async () => {
+    const node = el()
+    const ends: boolean[] = []
+    node.addEventListener('reveal:end', event => ends.push((event as CustomEvent).detail.animated))
+    reveal(node)
+    emit(node, 'below')
+    emit(node, 'in')
+    await tick()
+    expect(state(node)).toBe('revealing')
+
+    setReducedMotion(true)
+    vi.advanceTimersByTime(100)
+    // The CSS safety net removes the transition; the timer still finishes it.
+    expect(state(node)).toBe('revealed')
+    expect(ends).toEqual([true])
   })
 })

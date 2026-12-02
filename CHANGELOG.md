@@ -2,6 +2,28 @@
 
 All notable changes to this package. Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions follow [semver](https://semver.org/).
 
+## [Unreleased]
+
+### Added
+
+- Effect composition: `data-reveal` and the `effect` option accept space-separated effects (`up blur`, `zoom fade`). One direction and one wipe at most.
+- Effects `rotate` (`--reveal-rotate`) and `wipe-up`, `wipe-down`, `wipe-left`, `wipe-right` (clip-path wipes; add `fade` to also fade). They work in scrub mode too.
+- Easing presets `smooth`, `snappy`, `spring` and `bounce` through `data-reveal-easing` and the `easing` option, which also accepts any CSS timing function. `REVEAL_EASINGS`, the `RevealEasing` type and `Reveal.easings`.
+- `data-reveal-threshold` and `data-reveal-margin` override `threshold` and `rootMargin` per element.
+- `data-reveal-media` and the `media` option: elements are shown as is while the media query does not match, and pending elements are shown when it stops matching.
+- `data-reveal-reduced="fade"` and the `reducedMotion: 'fade'` option: with reduced motion, elements still hide and reveal, but only opacity transitions.
+- Lifecycle events `reveal:show`, `reveal:end` and `reveal:hide` (bubbling, `detail.animated`), `EVENT_PREFIX`, and the `onRevealed` option.
+- Examples: Compose, Events and Conditions, and rotate and wipes in Effects.
+
+### Fixed
+
+- Showing hidden elements when reduced motion turns on now calls `onReveal` for each of them, like every other reveal.
+
+### Changed
+
+- Elements with an unknown `data-reveal` value that the script skips (such as `data-reveal-scrub` ones) no longer slide up by default in CSS: only an empty value or `up` does.
+- The stylesheet selects effects with `[data-reveal~='…']` and keeps each property family independent; the size budgets grew to 3800 and 3900 bytes gzip.
+
 ## [1.0.4] - 2026-12-02
 
 ### Changed
