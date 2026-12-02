@@ -176,8 +176,8 @@ importers:
         specifier: ^1.0.0
         version: 1.0.0
       '@samline/is-visible':
-        specifier: ^1.1.0
-        version: 1.1.0
+        specifier: ^1.1.2
+        version: 1.1.2
       '@types/node':
         specifier: ^24.13.5
         version: 24.19.2
@@ -1416,8 +1416,8 @@ packages:
     resolution: {integrity: sha512-geWLw4q0jqvfDTeiVoa4bYfqyFu/ZbJRe7TrtjFpM4U/h+QbYbUjC4HEzn5kawbCsqjdG71VPTmjpVEP9gpzTQ==}
     engines: {node: '>=20'}
 
-  '@samline/is-visible@1.1.0':
-    resolution: {integrity: sha512-5IhGdqinQ4JnDRmVJiqmqH+ZGL7F4iXwzd9J+kezW8P3aw7TlLKrH2f9DpV7jYEKS9CUXtSOyu3EkM35NgadXg==}
+  '@samline/is-visible@1.1.2':
+    resolution: {integrity: sha512-TYEbIxPqoKDakmOCdhY9nUp/rAbXqwHoPKlo5VHG672IYFkv1WRODAejUCDTOTSTUC8UxUFS/CfacsRFfbIE3A==}
     engines: {node: '>=20'}
     peerDependencies:
       react: '>=18'
@@ -4393,7 +4393,7 @@ snapshots:
 
   '@samline/internal@1.0.0': {}
 
-  '@samline/is-visible@1.1.0': {}
+  '@samline/is-visible@1.1.2': {}
 
   '@shikijs/core@4.6.0':
     dependencies:

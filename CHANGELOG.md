@@ -2,6 +2,12 @@
 
 All notable changes to this package. Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions follow [semver](https://semver.org/).
 
+## [1.0.4] - 2026-12-02
+
+### Changed
+
+- Bundle `@samline/is-visible` 1.1.2 for visibility-triggered reveals.
+
 ## [1.0.3] - 2026-11-27
 
 ### Fixed

@@ -1,6 +1,6 @@
 {
   "name": "@samline/reveal",
-  "version": "1.0.3",
+  "version": "1.0.4",
   "description": "Reveal elements once as they scroll into view, with CSS effects, stagger, repeat and a CSS-only scrub mode, for vanilla JavaScript, any framework and plain HTML.",
   "keywords": [
     "reveal",
@@ -94,7 +94,7 @@
   "devDependencies": {
     "@playwright/test": "^1.65.0",
     "@samline/internal": "^1.0.0",
-    "@samline/is-visible": "^1.1.0",
+    "@samline/is-visible": "^1.1.2",
     "@types/node": "^24.13.5",
     "@vitest/coverage-v8": "^5.0.1",
     "axe-core": "^4.14.0",
