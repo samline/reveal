@@ -5,6 +5,7 @@ import {
   onReducedMotionChange,
   prefersReducedMotion,
   readBoolean,
+  readEnum,
   readNumber,
   readString,
   resolveElements,
@@ -16,10 +17,24 @@ import {
   type RevealState,
   type RevealOptions,
   type AutoRevealOptions,
+  type RevealSplit,
+  type RevealStaggerEase,
+  type RevealStaggerFrom,
+  type StaggerCell,
   ATTRIBUTE,
   STATE_ATTRIBUTE,
   SCRUB_ATTRIBUTE,
   STAGGER_ATTRIBUTE,
+  STAGGER_FROM_ATTRIBUTE,
+  STAGGER_GRID_ATTRIBUTE,
+  STAGGER_EASE_ATTRIBUTE,
+  STAGGER_MAX_ATTRIBUTE,
+  SPLIT_ATTRIBUTE,
+  SPLIT_STAGGER_ATTRIBUTE,
+  SPLIT_MAX_ATTRIBUTE,
+  REVEAL_SPLIT,
+  REVEAL_STAGGER_EASE,
+  REVEAL_STAGGER_FROM,
   EASING_ATTRIBUTE,
   THRESHOLD_ATTRIBUTE,
   MARGIN_ATTRIBUTE,
@@ -31,7 +46,12 @@ import {
   isEasingPreset,
   toMilliseconds,
   ms,
+  staggerDelays,
+  clusterIndexes,
 } from '../core/reveal.js'
+import { splitText, type SplitResult } from './split.js'
+
+const SPLIT_ACTIVE_ATTRIBUTE = 'data-reveal-split-active'
 
 const setState = (element: Element, state: RevealState) =>
   element.setAttribute(STATE_ATTRIBUTE, state)
@@ -48,11 +68,19 @@ const transitionTime = (element: Element): number => {
 /* Cascade: elements revealed in the same frame are staggered together.      */
 /* ------------------------------------------------------------------------ */
 
+interface Cascade {
+  stagger: number
+  from: RevealStaggerFrom
+  grid: boolean
+  ease: RevealStaggerEase
+  max: number
+}
+
 interface Tracked {
   element: Element
   /** Elements with the same group cascade together. */
-  group: Element | number
-  stagger: number
+  group: Element | string
+  cascade: Cascade
   baseDelay: number
   resetDelay: () => void
   /** `false` once the call that queued it was destroyed. */
@@ -66,27 +94,65 @@ let scheduled = false
 const byDocumentOrder = (a: Tracked, b: Tracked) =>
   a.element.compareDocumentPosition(b.element) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1
 
+/** Layout position of an element: its offsets added up the `offsetParent` chain. */
+const position = (element: HTMLElement) => {
+  let top = 0
+  let left = 0
+  for (
+    let node: HTMLElement | null = element;
+    node;
+    node = node.offsetParent as HTMLElement | null
+  ) {
+    top += node.offsetTop
+    left += node.offsetLeft
+  }
+  return { top, left }
+}
+
+/** Row and column of each element; the pending translate is ignored. */
+const cellsOf = (items: Tracked[]): StaggerCell[] => {
+  const spots = items.map(item => position(item.element as HTMLElement))
+  const cols = clusterIndexes(spots.map(spot => spot.left))
+  return clusterIndexes(spots.map(spot => spot.top)).map((row, i) => ({ row, col: cols[i]! }))
+}
+
 const flush = () => {
   scheduled = false
-  const batch = queue.sort(byDocumentOrder)
+  const batch = queue.filter(item => item.alive()).sort(byDocumentOrder)
   queue = []
-  const indexes = new Map<Element | number, number>()
-  for (const item of batch) {
-    if (!item.alive()) continue
-    if (item.stagger > 0) {
-      const index = indexes.get(item.group) ?? 0
-      indexes.set(item.group, index + 1)
-      // The first of a batch goes back to its own delay: a `repeat` element
+  const groups = new Map<Element | string, Tracked[]>()
+  for (const item of batch) groups.set(item.group, [...(groups.get(item.group) ?? []), item])
+  // Measure every group before writing any style, so layout is read once.
+  const plans = [...groups.values()].map(items => {
+    const { stagger, from, grid, ease, max } = items[0]!.cascade
+    return {
+      items,
+      delays:
+        stagger > 0
+          ? staggerDelays(items.length, {
+              stagger,
+              from,
+              ease,
+              max,
+              ...(grid && { cells: cellsOf(items) }),
+            })
+          : null,
+    }
+  })
+  plans.forEach(({ items, delays }) =>
+    items.forEach((item, i) => {
+      if (!delays) return
+      // Whoever goes first goes back to its own delay: a `repeat` element
       // revealed alone later must not keep the cascade delay of an earlier batch.
-      if (index === 0) item.resetDelay()
+      if (delays[i]! <= 0) item.resetDelay()
       else
         (item.element as HTMLElement).style.setProperty(
           '--reveal-delay',
-          ms(item.baseDelay + index * item.stagger)
+          ms(item.baseDelay + delays[i]!)
         )
-    }
-    item.start()
-  }
+    })
+  )
+  for (const item of batch) if (item.alive()) item.start()
 }
 
 const enqueue = (item: Tracked) => {
@@ -106,10 +172,14 @@ interface ElementSetup {
   media: string
   /** What reduced motion does for this element. */
   fade: boolean
-  group: Element | number
-  stagger: number
+  group: Element | string
+  cascade: Cascade
   baseDelay: number
   resetDelay: () => void
+  /** Splits the text into segments the first time it is called. */
+  split: () => void
+  /** The segment that finishes last, once split. */
+  lastSegment: () => Element | null
   restore: () => void
 }
 
@@ -165,9 +235,53 @@ const prepare = (element: HTMLElement, options: RevealOptions): ElementSetup => 
   // Elements cascade with the others of their closest `data-reveal-stagger`
   // container, or with the other elements of calls using the same `stagger`.
   const staggerHost = element.closest(`[${STAGGER_ATTRIBUTE}]`)
-  const stagger = staggerHost
-    ? readNumber(staggerHost, STAGGER_ATTRIBUTE, options.stagger ?? 0)
-    : (options.stagger ?? 0)
+  // Without a container nothing is read: an empty element returns the options.
+  const source = staggerHost ?? document.createElement('div')
+  const cascade: Cascade = {
+    stagger: Math.max(0, readNumber(source, STAGGER_ATTRIBUTE, options.stagger ?? 0)),
+    from: readEnum(
+      source,
+      STAGGER_FROM_ATTRIBUTE,
+      REVEAL_STAGGER_FROM,
+      options.staggerFrom ?? 'start'
+    ),
+    grid: readBoolean(source, STAGGER_GRID_ATTRIBUTE, options.staggerGrid ?? false),
+    ease: readEnum(
+      source,
+      STAGGER_EASE_ATTRIBUTE,
+      REVEAL_STAGGER_EASE,
+      options.staggerEase ?? 'linear'
+    ),
+    max: readNumber(source, STAGGER_MAX_ATTRIBUTE, options.staggerMax ?? 0),
+  }
+  // Split text: done lazily (see `split` below) so content that is never
+  // hidden is never touched.
+  const mode = readEnum<RevealSplit | ''>(
+    element,
+    SPLIT_ATTRIBUTE,
+    ['', ...REVEAL_SPLIT],
+    options.split ?? ''
+  )
+  let splitDone: SplitResult | null = null
+  let attempted = false
+  const split = () => {
+    if (!mode || attempted) return
+    attempted = true
+    splitDone = splitText(element, mode)
+    if (!splitDone) return
+    element.setAttribute(SPLIT_ACTIVE_ATTRIBUTE, splitDone.mode)
+    // The CSS spaces the pieces: min(step, max / (count - 1)).
+    const step = readNumber(element, SPLIT_STAGGER_ATTRIBUTE, Number.NaN)
+    const limit = readNumber(element, SPLIT_MAX_ATTRIBUTE, Number.NaN)
+    setVar('--reveal-split-count', String(splitDone.count))
+    setVar('--reveal-split-stagger', Number.isFinite(step) ? ms(step) : null)
+    // `0` means no cap.
+    setVar('--reveal-split-max', Number.isFinite(limit) ? ms(limit > 0 ? limit : 9999999) : null)
+  }
+  undo.push(() => {
+    splitDone?.restore()
+    element.removeAttribute(SPLIT_ACTIVE_ATTRIBUTE)
+  })
 
   const baseDelay =
     toMilliseconds(getComputedStyle(element).getPropertyValue('--reveal-delay') || '0ms')[0] ?? 0
@@ -181,11 +295,16 @@ const prepare = (element: HTMLElement, options: RevealOptions): ElementSetup => 
     margin: readString(element, MARGIN_ATTRIBUTE, options.rootMargin ?? DEFAULT_ROOT_MARGIN),
     media: readString(element, MEDIA_ATTRIBUTE, options.media ?? '').trim(),
     fade: element.getAttribute(REDUCED_ATTRIBUTE) === 'fade',
-    group: staggerHost ?? stagger,
-    stagger: Math.max(0, stagger),
+    group: staggerHost ?? JSON.stringify(cascade),
+    cascade,
     baseDelay: Number.isFinite(delay) ? delay : baseDelay,
     resetDelay,
-    restore: () => undo.reverse().forEach(fn => fn()),
+    split,
+    lastSegment: () => splitDone?.last ?? null,
+    restore: () => {
+      undo.reverse().forEach(fn => fn())
+      element.getAttribute('style') || element.removeAttribute('style')
+    },
   }
 }
 
@@ -215,7 +334,10 @@ export const reveal = (
 
   const elements = resolveElements(target).filter(
     (element): element is HTMLElement =>
-      element instanceof HTMLElement && !element.hasAttribute(SCRUB_ATTRIBUTE)
+      element instanceof HTMLElement &&
+      !element.hasAttribute(SCRUB_ATTRIBUTE) &&
+      // Never the pieces of a split (a selector such as `span` would match them).
+      !element.closest('[data-reveal-split-visual], [data-reveal-split-text]')
   )
   if (elements.length === 0) return noop
 
@@ -292,6 +414,7 @@ export const reveal = (
   }
 
   const finish = (element: HTMLElement) => {
+    const last = setups.get(element)!.lastSegment()
     const timer = setTimeout(
       () => {
         timers.delete(timer)
@@ -300,7 +423,7 @@ export const reveal = (
           notify(element, 'end', true)
         }
       },
-      transitionTime(element) + 50
+      Math.max(transitionTime(element), last ? transitionTime(last) : 0) + 50
     )
     timers.add(timer)
   }
@@ -311,7 +434,7 @@ export const reveal = (
     enqueue({
       element,
       group: setup.group,
-      stagger: setup.stagger,
+      cascade: setup.cascade,
       baseDelay: setup.baseDelay,
       resetDelay: setup.resetDelay,
       alive: () => active,
@@ -325,6 +448,7 @@ export const reveal = (
   }
 
   const hide = (element: HTMLElement) => {
+    setups.get(element)!.split()
     setState(element, 'pending')
     pending.add(element)
   }
@@ -345,7 +469,11 @@ export const reveal = (
     pending.clear()
     setups.forEach((setup, element) => {
       element.removeAttribute(STATE_ATTRIBUTE)
-      setup.restore()
+      try {
+        setup.restore()
+      } catch {
+        // One element that cannot be restored must not stop the others.
+      }
     })
   }
 

@@ -74,6 +74,61 @@ test.describe('reveal copyable examples', () => {
     await expect(blur).not.toHaveAttribute('data-reveal-state', 'pending')
   })
 
+  test('stagger: the grid cascades from the center and the controls restart it', async ({
+    page,
+  }) => {
+    await openDocument(page, find(revealExamples, 'stagger'))
+    const tiles = page.locator('#tiles li')
+    await expect(tiles.first()).toHaveAttribute('data-reveal-state', 'pending')
+
+    await scrollBox(page, 10_000)
+    await expect(tiles.last()).not.toHaveAttribute('data-reveal-state', 'pending')
+    const delays = () =>
+      tiles.evaluateAll(list =>
+        list.map(
+          item => parseFloat((item as HTMLElement).style.getPropertyValue('--reveal-delay')) || 0
+        )
+      )
+    const centered = await delays()
+    // 4 x 3 grid from the center: the middle tiles lead, the corners come last.
+    expect(Math.min(...centered)).toBe(0)
+    expect(Math.min(centered[5]!, centered[6]!)).toBeLessThan(centered[0]!)
+    expect(centered[0]).toBe(Math.max(...centered))
+
+    await page.locator('#from').selectOption('start')
+    await expect(tiles.first()).toHaveAttribute('data-reveal-state', 'pending')
+    await scrollBox(page, 10_000)
+    await expect(tiles.last()).not.toHaveAttribute('data-reveal-state', 'pending')
+    const started = await delays()
+    expect(started[0]).toBe(0)
+    expect(started[11]).toBe(Math.max(...started))
+  })
+
+  test('split: segments wait below the fold, reveal in order and keep the text for screen readers', async ({
+    page,
+  }) => {
+    await openDocument(page, find(revealExamples, 'split'))
+    const headline = page.locator('h2[data-reveal-split]')
+    await expect(headline).toHaveAttribute('data-reveal-state', 'pending')
+    const first = headline.locator('[data-reveal-segment]').first()
+    expect(await first.evaluate(node => getComputedStyle(node).opacity)).toBe('0')
+    expect(await headline.evaluate(node => getComputedStyle(node).opacity)).toBe('1')
+    await expect(headline.locator('[data-reveal-split-visual]')).toHaveAttribute(
+      'aria-hidden',
+      'true'
+    )
+    await expect(headline.locator('[data-reveal-split-text]')).toHaveText(
+      'Motion that respects the reader'
+    )
+
+    await scrollBox(page, 10_000)
+    await expect(headline).toHaveAttribute('data-reveal-state', 'revealed')
+    await expect.poll(() => first.evaluate(node => getComputedStyle(node).opacity)).toBe('1')
+
+    const lines = page.locator('p[data-reveal-split]').last()
+    await expect(lines.locator('[data-reveal-segment]')).toContainText(['é', '👍🏽'])
+  })
+
   test('scrub runs on CSS alone and reports support', async ({ page }) => {
     await openDocument(page, find(revealExamples, 'scrub'))
     const supported = await page.evaluate(() =>

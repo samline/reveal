@@ -2,6 +2,21 @@
 
 All notable changes to this package. Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions follow [semver](https://semver.org/).
 
+## [Unreleased]
+
+### Added
+
+- Cascade patterns on the `data-reveal-stagger` container: `data-reveal-stagger-from` (`start`, `end`, `center`, `edges`, `random`), `data-reveal-stagger-grid` (rows and columns measured from the layout), `data-reveal-stagger-ease` (`linear`, `out`) and `data-reveal-stagger-max`, with the `staggerFrom`, `staggerGrid`, `staggerEase` and `staggerMax` options.
+- Split text: `data-reveal-split="words"` or `"chars"` and the `split` option animate the text piece by piece with the element's effect, with `data-reveal-split-stagger`, `data-reveal-split-max`, `--reveal-split-stagger` and `--reveal-index`. Screen readers read a visually hidden copy; only plain inline text is split, and anything else inside is revealed as a whole.
+- `REVEAL_STAGGER_FROM`, `REVEAL_STAGGER_EASE`, `REVEAL_SPLIT` and their types.
+- Examples: Stagger and Split text.
+
+Existing markup behaves exactly as before: the new attributes and options are opt-in.
+
+### Changed
+
+- Size budgets raised to 5800 B (`index.js`) and 5900 B (`reveal.global.js`) gzip, from 3800 and 3900, for cascade patterns and split text.
+
 ## [1.1.0] - 2026-12-02
 
 ### Added

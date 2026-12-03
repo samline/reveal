@@ -98,6 +98,49 @@ Put `data-reveal-stagger` on a container to delay each element that enters toget
 
 The cascade adds to each element's own delay. Elements that enter in different frames are not delayed, so content scrolled in one by one appears right away. Without a container, the `stagger` option cascades the elements of one call.
 
+### Cascade patterns
+
+Four more attributes on the same container shape the cascade. Each has a matching option (`staggerFrom`, `staggerGrid`, `staggerEase`, `staggerMax`) for elements without a container; the attribute wins.
+
+```html
+<ul
+  data-reveal-stagger="60"
+  data-reveal-stagger-from="center"
+  data-reveal-stagger-grid
+  data-reveal-stagger-ease="out"
+  data-reveal-stagger-max="800"
+>
+  ...
+</ul>
+```
+
+- `data-reveal-stagger-from`: `start` (default, document order), `end`, `center` (the middle leads), `edges` (the ends lead) or `random`.
+- `data-reveal-stagger-grid`: cascade over rows and columns instead of a line. Rows and columns come from each item's layout position (`offsetTop` and `offsetLeft`, which ignore the pending translate; values within 2px share a row or column). `start` becomes a diagonal wave from the top-left, `center` and `edges` use the distance from the grid's center.
+- `data-reveal-stagger-ease`: `linear` (default), or `out` (gaps shrink as the cascade goes on, which reads organic; recommended for long cascades). The total length stays the same.
+- `data-reveal-stagger-max`: longest cascade in milliseconds; a longer one is scaled down to fit.
+
+Only elements revealed in the same frame cascade, as before. Without these attributes nothing changes.
+
+## Split text
+
+`data-reveal-split="words"` or `"chars"` (or the `split` option) animates an element's text piece by piece with the element's effect. The element itself does not animate: each word, or each character (grapheme, so accents and emoji with skin tone stay whole), enters one after another.
+
+```html
+<h2 data-reveal="up blur" data-reveal-split="words">Motion that respects the reader</h2>
+<p data-reveal="zoom" data-reveal-split="chars" data-reveal-split-stagger="30">Café déjà vu</p>
+```
+
+- Words step 50ms apart and characters 20ms. Set `data-reveal-split-stagger` (or `--reveal-split-stagger`) to change it. The whole cascade is capped at 800ms (`data-reveal-split-max`, `0` for no cap): longer text gets a smaller step. The CSS does the math, `min(step, max / (pieces - 1))`.
+- `chars` falls back to `words` above 400 characters. Joining scripts such as Arabic keep each word whole, because cutting them apart breaks their shapes.
+- Text is split only the first time the element is hidden, so content already in view, and elements shown as is (reduced motion, `data-reveal-media`), are never touched. It stays split after the reveal, because joining it again would shift the kerning. The cleanup restores the original markup.
+- Punctuation stays with its word, so a line never breaks before a comma. With `chars`, each word is kept whole on a line.
+- Text inside inline formatting (`em`, `strong`, `span`, `mark`, `code`, `u`, `del` and similar) is split too, and `br` is kept; underline and line-through are kept as well.
+- Kerning and ligatures are lost in `chars` mode, because every character becomes its own box. Prefer `words`, and for characters prefer `up`, `fade` or a wipe over `blur`, which is expensive and shows the seams.
+- Do not change the content of a split element while it is active (`innerHTML`, `textContent`, a framework render): the split markup is not rebuilt. The cleanup never throws if you did, and leaves your new content alone.
+- Only text with plain inline formatting and `br` is split. An element with anything else inside (links, buttons, images, nested blocks, a nested `[data-reveal]` or `[lang]`, focusable or editable content) is revealed as a whole, untouched, and so are `data-reveal-scrub` elements. The decision is made before any change, so nothing is lost: an image's `alt` stays where it was.
+- The element's children are wrapped in a `span`, so use it on text blocks (headings, paragraphs), not on flex or grid containers. Delays compose: a cascade or `data-reveal-delay` on the element is added to each piece's own delay.
+- `onReveal` fires for the element when its pieces start; `onRevealed` and `reveal:end` fire once the last piece has finished. The events are for the element, never for its pieces, and `reveal()` ignores the generated markup, even with a broad selector such as `span`.
+
 ## Replay on every entry
 
 `data-reveal-repeat` (or `repeat: true`) hides an element again when it leaves, and reveals it each time it comes back, from either direction. Elements above the viewport on load are hidden too, so they play on the way back up.

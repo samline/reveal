@@ -87,7 +87,11 @@ Twelve effects (`up`, `down`, `left`, `right`, `fade`, `zoom`, `blur`, `rotate`,
 
 ### Cascades, repeat and scrub
 
-`data-reveal-stagger` cascades a container's elements that enter together, in document order. `data-reveal-repeat` plays on every entry. `data-reveal-scrub` follows the scroll position with a CSS scroll-driven animation, no script running.
+`data-reveal-stagger` cascades a container's elements that enter together, in document order. `data-reveal-stagger-from` (`start`, `end`, `center`, `edges`, `random`), `data-reveal-stagger-grid` (rows and columns measured from the layout), `data-reveal-stagger-ease` (`linear`, `out`) and `data-reveal-stagger-max` shape the pattern. `data-reveal-repeat` plays on every entry. `data-reveal-scrub` follows the scroll position with a CSS scroll-driven animation, no script running.
+
+### Split text
+
+`data-reveal-split="words"` or `"chars"` animates a text element's words or characters one after another with its effect. Screen readers get the original text. Only plain inline formatting is split: anything with links, buttons, images or other blocks inside is revealed as a whole. Use it on short headings; `chars` costs kerning and ligatures.
 
 ### Conditions and reduced motion
 
@@ -99,16 +103,19 @@ Twelve effects (`up`, `down`, `left`, `right`, `fade`, `zoom`, `blur`, `rotate`,
 
 ## API at a glance
 
-| API                                              | Purpose                                                                                                                                     |
-| ------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------- |
-| `autoReveal(options?)`                           | Reveal every `[data-reveal]`, including elements added later.                                                                               |
-| `reveal(target?, options?)`                      | Reveal a selector, element or list. Returns a cleanup.                                                                                      |
-| `REVEAL_EFFECTS`                                 | The effect names.                                                                                                                           |
-| `REVEAL_EASINGS`                                 | The easing preset names.                                                                                                                    |
-| `data-reveal-*` attributes                       | Effect, duration, delay, distance, easing, repeat, stagger, scrub, threshold, margin, media and reduced per element.                        |
-| `--reveal-*` custom properties                   | Duration, delay, easing, distance, scale, blur, rotate and scrub range.                                                                     |
-| `reveal:show`, `reveal:end`, `reveal:hide`       | Bubbling events with `detail.animated` (`EVENT_PREFIX`).                                                                                    |
-| `easing`, `media`, `reducedMotion`, `onRevealed` | Options next to `effect`, `duration`, `delay`, `distance`, `stagger`, `repeat`, `root`, `rootMargin`, `threshold`, `onReveal` and `onHide`. |
+| API                                                                | Purpose                                                                                                                                            |
+| ------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `autoReveal(options?)`                                             | Reveal every `[data-reveal]`, including elements added later.                                                                                      |
+| `reveal(target?, options?)`                                        | Reveal a selector, element or list. Returns a cleanup.                                                                                             |
+| `REVEAL_EFFECTS`                                                   | The effect names.                                                                                                                                  |
+| `REVEAL_EASINGS`                                                   | The easing preset names.                                                                                                                           |
+| `REVEAL_STAGGER_FROM`, `REVEAL_STAGGER_EASE`                       | The cascade origins and spacings.                                                                                                                  |
+| `REVEAL_SPLIT`                                                     | The split modes (`words`, `chars`).                                                                                                                |
+| `data-reveal-*` attributes                                         | Effect, duration, delay, distance, easing, repeat, stagger (and its from, grid, ease and max), split, scrub, threshold, margin, media and reduced. |
+| `--reveal-*` custom properties                                     | Duration, delay, easing, distance, scale, blur, rotate and scrub range.                                                                            |
+| `reveal:show`, `reveal:end`, `reveal:hide`                         | Bubbling events with `detail.animated` (`EVENT_PREFIX`).                                                                                           |
+| `easing`, `media`, `reducedMotion`, `onRevealed`                   | Options next to `effect`, `duration`, `delay`, `distance`, `stagger`, `repeat`, `root`, `rootMargin`, `threshold`, `onReveal` and `onHide`.        |
+| `staggerFrom`, `staggerGrid`, `staggerEase`, `staggerMax`, `split` | Cascade pattern and split text options.                                                                                                            |
 
 ### Entrypoints
 

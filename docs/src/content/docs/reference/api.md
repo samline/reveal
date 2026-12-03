@@ -63,6 +63,17 @@ import { REVEAL_EASINGS } from '@samline/reveal'
 
 Presets for `data-reveal-easing` and the `easing` option. Any other CSS timing function works too.
 
+## REVEAL_STAGGER_FROM, REVEAL_STAGGER_EASE and REVEAL_SPLIT
+
+```js
+import { REVEAL_STAGGER_FROM, REVEAL_STAGGER_EASE, REVEAL_SPLIT } from '@samline/reveal'
+// ['start', 'end', 'center', 'edges', 'random']
+// ['linear', 'out']
+// ['words', 'chars']
+```
+
+Values for `data-reveal-stagger-from` and `staggerFrom`, `data-reveal-stagger-ease` and `staggerEase`, and `data-reveal-split` and `split`.
+
 ## Events and EVENT_PREFIX
 
 `EVENT_PREFIX` is `'reveal:'`. Elements dispatch bubbling `CustomEvent`s with `detail: { animated: boolean }`:
@@ -79,7 +90,7 @@ document.addEventListener('reveal:end', event => {
 
 Nothing fires after the cleanup.
 
-`RevealEffect`, `RevealEasing`, `RevealEventDetail`, `RevealState`, `RevealOptions` and `AutoRevealOptions` are exported as types. `@samline/reveal/vanilla` exports `reveal` as its default export.
+`RevealEffect`, `RevealEasing`, `RevealStaggerFrom`, `RevealStaggerEase`, `RevealSplit`, `RevealEventDetail`, `RevealState`, `RevealOptions` and `AutoRevealOptions` are exported as types. `@samline/reveal/vanilla` exports `reveal` as its default export.
 
 ## window.Reveal
 

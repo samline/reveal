@@ -1,0 +1,104 @@
+---
+import '../../src/style.css'
+import './_shared.css'
+
+const origins = ['start', 'end', 'center', 'edges', 'random'] as const
+const eases = ['linear', 'out'] as const
+const tiles = Array.from({ length: 12 }, (_, i) => i + 1)
+---
+
+<div class="preview reveal-example">
+  <div class="controls">
+    <label>
+      From
+      <select data-from>
+        {origins.map(origin => (
+          <option selected={origin === 'center'}>{origin}</option>
+        ))}
+      </select>
+    </label>
+    <label>
+      Ease
+      <select data-ease>
+        {eases.map(ease => (
+          <option>{ease}</option>
+        ))}
+      </select>
+    </label>
+    <label>
+      <input type="checkbox" data-grid checked />
+      Grid
+    </label>
+  </div>
+  <div class="box" data-preview="stagger" tabindex="0" role="region" aria-label="Scrollable tiles">
+    <p class="spacer">Scroll down, then back up</p>
+    <ul
+      class="tiles"
+      data-reveal-stagger="70"
+      data-reveal-stagger-grid
+      data-reveal-stagger-from="center"
+    >
+      {tiles.map(tile => (
+        <li class="item" data-reveal="zoom" data-reveal-repeat>
+          {tile}
+        </li>
+      ))}
+    </ul>
+  </div>
+</div>
+
+<script>
+  import { autoReveal } from '@samline/reveal'
+  import { preview } from '../../shared/lib/preview'
+
+  // Reset (from the gallery) restores the markup and the default settings.
+  preview('stagger', root => {
+    const box = root.querySelector<HTMLElement>('[data-preview="stagger"]')!
+    const tiles = box.querySelector<HTMLElement>('.tiles')!
+    const from = root.querySelector<HTMLSelectElement>('[data-from]')!
+    const ease = root.querySelector<HTMLSelectElement>('[data-ease]')!
+    const grid = root.querySelector<HTMLInputElement>('[data-grid]')!
+    let controller = autoReveal({ scope: box, root: box })
+
+    // The container's attributes are read when Reveal starts: start it again.
+    const restart = () => {
+      controller.destroy()
+      tiles.setAttribute('data-reveal-stagger-from', from.value)
+      tiles.setAttribute('data-reveal-stagger-ease', ease.value)
+      tiles.toggleAttribute('data-reveal-stagger-grid', grid.checked)
+      box.scrollTop = 0
+      controller = autoReveal({ scope: box, root: box })
+    }
+    for (const control of [from, ease, grid]) control.addEventListener('change', restart)
+    return () => {
+      for (const control of [from, ease, grid]) control.removeEventListener('change', restart)
+      controller.destroy()
+    }
+  })
+</script>
+
+<style>
+  .controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    align-items: center;
+    font-size: 0.875rem;
+  }
+  .controls label {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  .tiles {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0.75rem;
+  }
+  .item {
+    text-align: center;
+  }
+</style>

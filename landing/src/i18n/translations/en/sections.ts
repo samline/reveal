@@ -73,7 +73,7 @@ const sections = {
         icon: 'list',
         title: 'Cascades in order',
         description: text(
-          'Items that enter together are delayed one after another in document order, per data-reveal-stagger container.'
+          'Items that enter together are delayed one after another per data-reveal-stagger container: from the start, the center, the edges or at random, over a grid, and split text word by word or character by character.'
         ),
       },
       entrypoints: {

@@ -1,0 +1,48 @@
+---
+import '../../src/style.css'
+import './_shared.css'
+---
+
+<div class="preview reveal-example">
+  <div class="box" data-preview="split" tabindex="0" role="region" aria-label="Scrollable text">
+    <p class="spacer">Scroll down, then back up</p>
+    <h3 class="headline" data-reveal="up blur" data-reveal-split="words" data-reveal-repeat>
+      Motion that respects the reader
+    </h3>
+    <p class="line" data-reveal="up" data-reveal-split="chars" data-reveal-repeat>
+      Split by characters
+    </p>
+    <p class="line" data-reveal="zoom" data-reveal-split="chars" data-reveal-repeat>
+      Café déjà vu 👍🏽 日本語のテキスト
+    </p>
+  </div>
+</div>
+
+<script>
+  import { autoReveal } from '@samline/reveal'
+  import { preview } from '../../shared/lib/preview'
+
+  // Reset (from the gallery) restores the markup, so the text is split afresh.
+  preview('split', root => {
+    const box = root.querySelector<HTMLElement>('[data-preview="split"]')!
+    return autoReveal({ scope: box, root: box })
+  })
+</script>
+
+<style>
+  .box {
+    align-content: start;
+    gap: 1rem;
+  }
+  .headline,
+  .line {
+    margin: 0;
+  }
+  .headline {
+    font-size: 1.5rem;
+    line-height: 1.25;
+  }
+  .line {
+    font-size: 1.125rem;
+  }
+</style>

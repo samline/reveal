@@ -30,6 +30,21 @@ export const REVEAL_EASINGS = ['smooth', 'snappy', 'spring', 'bounce'] as const
 
 export type RevealEasing = (typeof REVEAL_EASINGS)[number]
 
+/** Where a cascade starts: `start` is document order, `random` shuffles. */
+export const REVEAL_STAGGER_FROM = ['start', 'end', 'center', 'edges', 'random'] as const
+
+export type RevealStaggerFrom = (typeof REVEAL_STAGGER_FROM)[number]
+
+/** How cascade gaps are spaced: `linear` is even, `out` shrinks them as the cascade goes on. */
+export const REVEAL_STAGGER_EASE = ['linear', 'out'] as const
+
+export type RevealStaggerEase = (typeof REVEAL_STAGGER_EASE)[number]
+
+/** Split text into `words` or `chars` (graphemes) that animate one after another. */
+export const REVEAL_SPLIT = ['words', 'chars'] as const
+
+export type RevealSplit = (typeof REVEAL_SPLIT)[number]
+
 /** `pending` (hidden), `revealing` (transition running) or `revealed`. */
 export type RevealState = 'pending' | 'revealing' | 'revealed'
 
@@ -50,6 +65,32 @@ export interface RevealOptions {
    * together, in document order, so they appear in cascade. Defaults to `0`.
    */
   stagger?: number
+  /**
+   * Where the cascade starts: `'start'`, `'end'`, `'center'`, `'edges'` or
+   * `'random'`. `data-reveal-stagger-from` on the container wins. Defaults to `'start'`.
+   */
+  staggerFrom?: RevealStaggerFrom
+  /**
+   * Cascade over rows and columns instead of a line, measured from the layout.
+   * `data-reveal-stagger-grid` on the container wins. Defaults to `false`.
+   */
+  staggerGrid?: boolean
+  /**
+   * Spacing of the gaps: `'linear'` or `'out'` (shrinking).
+   * `data-reveal-stagger-ease` on the container wins. Defaults to `'linear'`.
+   */
+  staggerEase?: RevealStaggerEase
+  /**
+   * Longest cascade in milliseconds; longer ones are scaled down to fit.
+   * `data-reveal-stagger-max` on the container wins. Defaults to no limit.
+   */
+  staggerMax?: number
+  /**
+   * Animate the text word by word or character by character instead of the
+   * element as a whole. `data-reveal-split` wins. Elements with links, buttons
+   * or other interactive content are revealed as a whole.
+   */
+  split?: RevealSplit
   /** Hide again after leaving the viewport, and reveal on every entry. Defaults to `false`. */
   repeat?: boolean
   /** Scroll container. Defaults to the viewport. */
@@ -103,6 +144,13 @@ export const ATTRIBUTE = 'data-reveal'
 export const STATE_ATTRIBUTE = 'data-reveal-state'
 export const SCRUB_ATTRIBUTE = 'data-reveal-scrub'
 export const STAGGER_ATTRIBUTE = 'data-reveal-stagger'
+export const STAGGER_FROM_ATTRIBUTE = 'data-reveal-stagger-from'
+export const STAGGER_GRID_ATTRIBUTE = 'data-reveal-stagger-grid'
+export const STAGGER_EASE_ATTRIBUTE = 'data-reveal-stagger-ease'
+export const STAGGER_MAX_ATTRIBUTE = 'data-reveal-stagger-max'
+export const SPLIT_ATTRIBUTE = 'data-reveal-split'
+export const SPLIT_STAGGER_ATTRIBUTE = 'data-reveal-split-stagger'
+export const SPLIT_MAX_ATTRIBUTE = 'data-reveal-split-max'
 export const EASING_ATTRIBUTE = 'data-reveal-easing'
 export const THRESHOLD_ATTRIBUTE = 'data-reveal-threshold'
 export const MARGIN_ATTRIBUTE = 'data-reveal-margin'
@@ -133,3 +181,74 @@ export const toMilliseconds = (list: string): number[] =>
   })
 
 export const ms = (value: number) => `${Math.max(0, value)}ms`
+
+/** Row and column index of an item in a grid. */
+export interface StaggerCell {
+  row: number
+  col: number
+}
+
+export interface StaggerOptions {
+  /** Milliseconds per position step. */
+  stagger: number
+  from?: RevealStaggerFrom
+  ease?: RevealStaggerEase
+  /** Longest total cascade; longer ones are scaled down. Ignored unless above `0`. */
+  max?: number
+  /** Row and column of each item, in order. Without them, items form one line. */
+  cells?: readonly StaggerCell[]
+}
+
+/**
+ * `[0, 1, 1.5, 40, 41]` → `[0, 0, 0, 1, 1]`: values within `tolerance` of the
+ * first value of their cluster share an index.
+ */
+export const clusterIndexes = (values: readonly number[], tolerance = 2): number[] => {
+  const starts: number[] = []
+  ;[...values]
+    .sort((a, b) => a - b)
+    .forEach(value => {
+      if (starts.length === 0 || value - starts[starts.length - 1]! > tolerance) starts.push(value)
+    })
+  return values.map(value => starts.filter(start => start <= value).length - 1)
+}
+
+/**
+ * Delay in milliseconds of each of `count` items revealed together, in
+ * document order. Without `cells` the items form one line. The first in time
+ * gets `0`. The cascade is `stagger` times the largest position long, and
+ * `ease` only changes how it is spaced.
+ */
+export const staggerDelays = (count: number, options: StaggerOptions): number[] => {
+  const { stagger, from = 'start', ease = 'linear', max = 0 } = options
+  const cells = options.cells ?? Array.from({ length: count }, (_, col) => ({ row: 0, col }))
+  const maxRow = Math.max(...cells.map(cell => cell.row))
+  const maxCol = Math.max(...cells.map(cell => cell.col))
+  // Distance from the center cell; a line is a grid of one row.
+  const away = cells.map(cell => Math.hypot(cell.row - maxRow / 2, cell.col - maxCol / 2))
+  const reach = Math.max(...away)
+  let spots = cells.map((cell, i) =>
+    from === 'end'
+      ? maxRow - cell.row + (maxCol - cell.col)
+      : from === 'center'
+        ? away[i]!
+        : from === 'edges'
+          ? reach - away[i]!
+          : cell.row + cell.col
+  )
+  if (from === 'random') {
+    spots = spots.map((_, i) => i)
+    for (let i = count - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1))
+      ;[spots[i], spots[j]] = [spots[j]!, spots[i]!]
+    }
+  }
+  const low = Math.min(...spots)
+  spots = spots.map(spot => spot - low)
+  const top = Math.max(...spots)
+  const total = top * stagger
+  const scale = max > 0 && total > max ? max / total : 1
+  return spots.map(
+    spot => (ease === 'out' ? total * (1 - (1 - spot / top) ** 2) : spot * stagger) * scale
+  )
+}

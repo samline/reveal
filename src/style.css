@@ -22,6 +22,9 @@
  * wipe-left, wipe-right. Use one direction and one wipe at most.
  * data-reveal-easing takes smooth, snappy, spring or bounce.
  *
+ * data-reveal-split="words" or "chars" animates the text piece by piece
+ * (--reveal-split-stagger, --reveal-index).
+ *
  * Individual `translate`, `scale` and `rotate` properties are used, so an
  * element's own `transform` is never overwritten. `clip-path` is only set on
  * wipe elements, and only while they are pending or revealing.
@@ -213,6 +216,112 @@
   clip-path: var(--_reveal-clip-end);
 }
 
+/*
+ * Split text (data-reveal-split="words" | "chars"). The script wraps each word
+ * or character in a segment and marks the element data-reveal-split-active.
+ * The element itself stays neutral, and its segments take the effect and
+ * cascade with --reveal-index * --reveal-split-stagger (50ms words, 20ms
+ * chars, capped at --reveal-split-max, 800ms). A visually hidden copy of the text is what assistive tech reads.
+ */
+:where([data-reveal-segment], [data-reveal-word]) {
+  display: inline-block;
+}
+
+/* Inline-blocks do not take part in their ancestors' underline or line-through. */
+:where([data-reveal-split-visual], [data-reveal-word], [data-reveal-segment]) {
+  text-decoration: inherit;
+}
+
+:where([data-reveal-split-active]) {
+  --_reveal-split-step: var(--reveal-split-stagger, 50ms);
+}
+
+:where([data-reveal-split-active='chars']) {
+  --_reveal-split-step: var(--reveal-split-stagger, 20ms);
+}
+
+:where([data-reveal-word]) {
+  white-space: nowrap;
+}
+
+:where([data-reveal-split-text]) {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+  user-select: none;
+}
+
+:where(
+  [data-reveal-split-active][data-reveal-state='pending'],
+  [data-reveal-split-active][data-reveal-state='revealing']
+) {
+  opacity: 1;
+  translate: none;
+  scale: none;
+  rotate: none;
+  filter: none;
+  clip-path: none;
+}
+
+:where([data-reveal-split-active][data-reveal-state='pending'] [data-reveal-segment]) {
+  opacity: var(--_reveal-opacity);
+  translate: var(--_reveal-translate);
+  scale: var(--_reveal-scale);
+  rotate: var(--_reveal-rotate);
+  filter: var(--_reveal-filter);
+}
+
+:where(
+  :is(
+      [data-reveal~='wipe-up'],
+      [data-reveal~='wipe-down'],
+      [data-reveal~='wipe-left'],
+      [data-reveal~='wipe-right']
+    )[data-reveal-split-active][data-reveal-state='pending']
+    [data-reveal-segment]
+) {
+  clip-path: var(--_reveal-clip);
+}
+
+:where([data-reveal-split-active][data-reveal-state='revealing'] [data-reveal-segment]) {
+  transition-property: opacity, translate, scale, rotate, filter, clip-path;
+  transition-duration: var(--reveal-duration, 600ms);
+  transition-timing-function:
+    var(--_reveal-fade-easing, var(--reveal-easing, cubic-bezier(0.2, 0.7, 0.2, 1))),
+    var(--reveal-easing, cubic-bezier(0.2, 0.7, 0.2, 1)),
+    var(--reveal-easing, cubic-bezier(0.2, 0.7, 0.2, 1)),
+    var(--reveal-easing, cubic-bezier(0.2, 0.7, 0.2, 1)),
+    var(--reveal-easing, cubic-bezier(0.2, 0.7, 0.2, 1)),
+    var(--_reveal-fade-easing, var(--reveal-easing, cubic-bezier(0.2, 0.7, 0.2, 1)));
+  /* The step, shrunk so the whole cascade fits in the cap: min(step, max / (count - 1)). */
+  transition-delay: calc(
+    var(--reveal-delay, 0ms) + var(--reveal-index, 0) *
+      min(
+        var(--_reveal-split-step),
+        var(--reveal-split-max, 800ms) / max(var(--reveal-split-count, 1) - 1, 1)
+      )
+  );
+}
+
+:where(
+  :is(
+      [data-reveal~='wipe-up'],
+      [data-reveal~='wipe-down'],
+      [data-reveal~='wipe-left'],
+      [data-reveal~='wipe-right']
+    )[data-reveal-split-active][data-reveal-state='revealing']
+    [data-reveal-segment]
+) {
+  clip-path: var(--_reveal-clip-end);
+}
+
 /* Scrub mode: tied to the scroll position, no JavaScript involved. */
 @keyframes reveal-scrub {
   from {
@@ -275,6 +384,21 @@
     transition: none;
   }
 
+  :where(
+    [data-reveal]:not([data-reveal-reduced='fade'])[data-reveal-state='pending']
+      [data-reveal-segment],
+    [data-reveal]:not([data-reveal-reduced='fade'])[data-reveal-state='revealing']
+      [data-reveal-segment]
+  ) {
+    opacity: 1;
+    translate: none;
+    scale: none;
+    rotate: none;
+    filter: none;
+    clip-path: none;
+    transition: none;
+  }
+
   /* reducedMotion: 'fade': still hidden and revealed, but only opacity moves. */
   :where(
     [data-reveal][data-reveal-reduced='fade'][data-reveal-state='pending'],
@@ -294,10 +418,43 @@
   :where([data-reveal][data-reveal-reduced='fade'][data-reveal-state='revealing']) {
     transition-property: opacity;
   }
+
+  /* Split text fades its segments; the element stays neutral. */
+  :where(
+    [data-reveal][data-reveal-reduced='fade'][data-reveal-state='pending'] [data-reveal-segment],
+    [data-reveal][data-reveal-reduced='fade'][data-reveal-state='revealing'] [data-reveal-segment]
+  ) {
+    translate: none;
+    scale: none;
+    rotate: none;
+    filter: none;
+    clip-path: none;
+  }
+
+  :where(
+    [data-reveal][data-reveal-reduced='fade'][data-reveal-state='pending'] [data-reveal-segment]
+  ) {
+    opacity: 0;
+  }
+
+  :where(
+    [data-reveal][data-reveal-reduced='fade'][data-reveal-state='revealing'] [data-reveal-segment]
+  ) {
+    transition-property: opacity;
+  }
+
+  :where([data-reveal-split-active][data-reveal-reduced='fade'][data-reveal-state='pending']) {
+    opacity: 1;
+  }
 }
 
 @media print {
-  :where([data-reveal][data-reveal-state='pending'], [data-reveal][data-reveal-state='revealing']) {
+  :where(
+    [data-reveal][data-reveal-state='pending'],
+    [data-reveal][data-reveal-state='revealing'],
+    [data-reveal][data-reveal-state='pending'] [data-reveal-segment],
+    [data-reveal][data-reveal-state='revealing'] [data-reveal-segment]
+  ) {
     opacity: 1;
     translate: none;
     scale: none;

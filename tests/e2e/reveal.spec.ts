@@ -232,3 +232,109 @@ test('lifecycle events bubble from the element', async ({ load, page }) => {
   await expect(page.locator('#evt')).toHaveAttribute('data-reveal-state', 'revealed')
   expect(await page.evaluate(() => (window as any).log)).toEqual(['show:true', 'end:true'])
 })
+
+test('split text hides its segments, reveals them and keeps the text readable', async ({
+  load,
+  page,
+}) => {
+  await load(
+    below(
+      '<p id="sp" data-reveal="up" data-reveal-split="words" data-reveal-duration="100" data-reveal-split-stagger="20" style="height:100px">Split these words</p>'
+    ),
+    'reveal'
+  )
+  await page.addStyleTag({ path: css })
+  const element = page.locator('#sp')
+  const segments = element.locator('[data-reveal-segment]')
+  await expect(element).toHaveAttribute('data-reveal-state', 'pending')
+  await expect(segments).toHaveCount(3)
+  expect(await opacity(page, '#sp [data-reveal-segment]')).toBe('0')
+  expect(await opacity(page, '#sp')).toBe('1')
+  await expect(element.locator('[data-reveal-split-visual]')).toHaveAttribute('aria-hidden', 'true')
+  await expect(element.locator('[data-reveal-split-text]')).toHaveText('Split these words')
+
+  await element.scrollIntoViewIfNeeded()
+  await expect(element).toHaveAttribute('data-reveal-state', 'revealed')
+  await expect(segments.last()).toHaveCSS('opacity', '1')
+})
+
+test('stagger from the center of a grid gives the middle item the smallest delay', async ({
+  load,
+  page,
+}) => {
+  const tile = 'data-reveal style="height:60px"'
+  await load(
+    below(
+      `<ul id="g" data-reveal-stagger="40" data-reveal-stagger-grid data-reveal-stagger-from="center" style="margin:0;padding:0;list-style:none;display:grid;grid-template-columns:repeat(3,1fr)">${Array.from({ length: 9 }, (_, i) => `<li ${tile}>${i}</li>`).join('')}</ul>`
+    ),
+    'reveal'
+  )
+  await page.addStyleTag({ path: css })
+  await page.locator('#g').scrollIntoViewIfNeeded()
+  await expect(page.locator('#g li').nth(8)).not.toHaveAttribute('data-reveal-state', 'pending')
+  const delays = await page
+    .locator('#g li')
+    .evaluateAll(items =>
+      items.map(
+        item => parseFloat((item as HTMLElement).style.getPropertyValue('--reveal-delay')) || 0
+      )
+    )
+  expect(delays[4]).toBe(0)
+  expect(delays.filter(value => value === 0).length).toBe(1)
+  expect(delays[0]).toBe(Math.max(...delays))
+})
+
+test('reduced motion: fade fades the pieces of a split element and nothing else', async ({
+  load,
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await load(
+    below(
+      '<p id="sf" data-reveal="up blur" data-reveal-split="words" data-reveal-reduced="fade" style="height:100px">Calm split words</p>'
+    ),
+    'reveal'
+  )
+  await page.addStyleTag({ path: css })
+  const element = page.locator('#sf')
+  const first = element.locator('[data-reveal-segment]').first()
+  await expect(element).toHaveAttribute('data-reveal-state', 'pending')
+  expect(await opacity(page, '#sf')).toBe('1')
+  expect(await opacity(page, '#sf [data-reveal-segment]')).toBe('0')
+  expect(await first.evaluate(node => getComputedStyle(node).translate)).toBe('none')
+  expect(await first.evaluate(node => getComputedStyle(node).filter)).toBe('none')
+
+  await element.scrollIntoViewIfNeeded()
+  await expect(element).toHaveAttribute('data-reveal-state', 'revealed')
+  await expect(first).toHaveCSS('opacity', '1')
+})
+
+test('split text keeps underline and line-through, and caps a long cascade', async ({
+  load,
+  page,
+}) => {
+  const long = Array.from({ length: 61 }, (_, i) => `w${i}`).join(' ')
+  await load(
+    below(
+      `<p id="dec" data-reveal="fade" data-reveal-split="words" style="height:100px">a <u>under</u> <del>gone</del></p><p id="long" data-reveal="fade" data-reveal-split="words">${long}</p>`
+    ),
+    'reveal'
+  )
+  await page.addStyleTag({ path: css })
+  const segments = page.locator('#dec [data-reveal-segment]')
+  await expect(segments).toHaveCount(3) // the split waits for the observer
+  const lines = await segments.evaluateAll(items =>
+    items.map(item => getComputedStyle(item).textDecorationLine)
+  )
+  expect(lines).toEqual(['none', 'underline', 'line-through'])
+
+  await page.locator('#long').scrollIntoViewIfNeeded()
+  await expect(page.locator('#long')).not.toHaveAttribute('data-reveal-state', 'pending')
+  const delay = await page
+    .locator('#long [data-reveal-segment]')
+    .last()
+    .evaluate(node => parseFloat(getComputedStyle(node).transitionDelay) * 1000)
+  // 60 steps of 50ms would be 3000ms; the default cap is 800ms.
+  expect(delay).toBeGreaterThan(700)
+  expect(delay).toBeLessThanOrEqual(800.5)
+})

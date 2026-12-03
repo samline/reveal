@@ -107,8 +107,8 @@
     "vitest": "^5.0.1"
   },
   "size": {
-    "./dist/index.js": 3800,
-    "./dist/browser/reveal.global.js": 3900
+    "./dist/index.js": 5800,
+    "./dist/browser/reveal.global.js": 5900
   },
   "style": "./dist/style.css",
   "workspaces": [

@@ -25,6 +25,10 @@ Reveal only decides when an element animates in; the stylesheet does the animati
 
 An element waiting below the fold is transparent but still in the accessibility tree, so screen readers read it and links inside it stay in the tab order. When keyboard focus moves into one, the browser scrolls it into view and it is revealed. Do not combine reveal with `aria-hidden` or `inert` on content that matters.
 
+## Split text
+
+With `data-reveal-split`, the visible words or characters are wrapped in a `span` with `aria-hidden="true"`, and a visually hidden sibling (`data-reveal-split-text`) holds the element's original text, so assistive tech reads the sentence as one piece instead of letter by letter. Elements containing links, buttons, images or other interactive content are never split, so focus, tab order and alternative text are untouched, and the copy turns a line break into a space. With reduced motion the pieces follow the same rules as any element: shown at once, or only fading with `data-reveal-reduced="fade"`. Printing shows everything. Splitting puts words in separate boxes, which some browsers read with a pause; use it on short headings, not long paragraphs.
+
 ## Layout and contrast
 
 Keep effects subtle: short distances, `fade` or `up`, and durations around the default 600 ms. `blur` and large `zoom` values are harder on visitors sensitive to motion. Contrast is checked on the final state; while revealing, text is briefly lighter.

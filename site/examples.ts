@@ -196,6 +196,113 @@ autoReveal({ root: document.querySelector('#page') })`,
     },
   },
   {
+    id: 'stagger',
+    tab: 'Stagger',
+    title: 'Choose where a cascade starts',
+    description:
+      'data-reveal-stagger-from picks the origin (start, end, center, edges, random), data-reveal-stagger-grid measures rows and columns instead of a line, and data-reveal-stagger-ease spaces the gaps. Change a setting, scroll down and back up to replay it.',
+    files: {
+      html: `<div class="controls">
+  <label>From
+    <select id="from">
+      <option>start</option>
+      <option>end</option>
+      <option selected>center</option>
+      <option>edges</option>
+      <option>random</option>
+    </select>
+  </label>
+  <label>Ease
+    <select id="ease">
+      <option>linear</option>
+      <option>out</option>
+    </select>
+  </label>
+  <label><input id="grid-mode" type="checkbox" checked> Grid</label>
+</div>
+<div id="page" tabindex="0" role="region" aria-label="Scrollable page">
+  <p class="spacer">Scroll down, then back up</p>
+  <ul id="tiles" data-reveal-stagger="70" data-reveal-stagger-grid data-reveal-stagger-from="center">
+    <li data-reveal="zoom" data-reveal-repeat>1</li>
+    <li data-reveal="zoom" data-reveal-repeat>2</li>
+    <li data-reveal="zoom" data-reveal-repeat>3</li>
+    <li data-reveal="zoom" data-reveal-repeat>4</li>
+    <li data-reveal="zoom" data-reveal-repeat>5</li>
+    <li data-reveal="zoom" data-reveal-repeat>6</li>
+    <li data-reveal="zoom" data-reveal-repeat>7</li>
+    <li data-reveal="zoom" data-reveal-repeat>8</li>
+    <li data-reveal="zoom" data-reveal-repeat>9</li>
+    <li data-reveal="zoom" data-reveal-repeat>10</li>
+    <li data-reveal="zoom" data-reveal-repeat>11</li>
+    <li data-reveal="zoom" data-reveal-repeat>12</li>
+  </ul>
+</div>`,
+      css: `.controls { display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: center; margin-bottom: 0.75rem; }
+#page { height: 16rem; overflow-y: auto; padding: 1rem; border: 1px solid #ccc; }
+.spacer { min-height: 24rem; margin: 0; }
+#tiles { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.75rem; }
+#tiles li { padding: 1.25rem; border: 1px solid #ccc; text-align: center; }`,
+      js: `const page = document.querySelector('#page')
+const tiles = document.querySelector('#tiles')
+
+// The container's attributes are read when Reveal starts, so start it again
+// after a change. Reveal.auto() replaces the previous run.
+const start = () => {
+  tiles.setAttribute('data-reveal-stagger-from', document.querySelector('#from').value)
+  tiles.setAttribute('data-reveal-stagger-ease', document.querySelector('#ease').value)
+  tiles.toggleAttribute('data-reveal-stagger-grid', document.querySelector('#grid-mode').checked)
+  page.scrollTop = 0
+  Reveal.auto({ root: page })
+}
+
+document.querySelector('.controls').addEventListener('change', start)
+start()`,
+      esm: `import { autoReveal } from '@samline/reveal'
+import '@samline/reveal/style.css'
+
+const page = document.querySelector('#page')
+const tiles = document.querySelector('#tiles')
+let controller = null
+
+// The container's attributes are read when Reveal starts, so start it again
+// after a change.
+const start = () => {
+  controller?.destroy()
+  tiles.setAttribute('data-reveal-stagger-from', document.querySelector('#from').value)
+  tiles.setAttribute('data-reveal-stagger-ease', document.querySelector('#ease').value)
+  tiles.toggleAttribute('data-reveal-stagger-grid', document.querySelector('#grid-mode').checked)
+  page.scrollTop = 0
+  controller = autoReveal({ root: page })
+}
+
+document.querySelector('.controls').addEventListener('change', start)
+start()`,
+    },
+  },
+  {
+    id: 'split',
+    tab: 'Split text',
+    title: 'Reveal text word by word or character by character',
+    description:
+      'data-reveal-split="words" or "chars" animates the text piece by piece with the element\'s effect. Screen readers get the original text, graphemes (accents, emoji with skin tone) and Japanese stay intact, and elements with links or buttons are revealed as a whole.',
+    files: {
+      html: `<div id="page" tabindex="0" role="region" aria-label="Scrollable page">
+  <p class="spacer">Scroll down, then back up</p>
+  <h2 data-reveal="up blur" data-reveal-split="words" data-reveal-repeat>Motion that respects the reader</h2>
+  <p data-reveal="up" data-reveal-split="chars" data-reveal-repeat>Split by characters</p>
+  <p data-reveal="zoom" data-reveal-split="chars" data-reveal-repeat>Café déjà vu 👍🏽 日本語のテキスト</p>
+</div>`,
+      css: `#page { height: 16rem; overflow-y: auto; display: grid; gap: 1rem; align-content: start; padding: 1rem; border: 1px solid #ccc; }
+.spacer { min-height: 24rem; margin: 0; }
+h2, p { margin: 0; }`,
+      js: `Reveal.auto({ root: document.querySelector('#page') })`,
+      esm: `import { autoReveal } from '@samline/reveal'
+import '@samline/reveal/style.css'
+
+autoReveal({ root: document.querySelector('#page') })`,
+    },
+  },
+  {
     id: 'scrub',
     tab: 'Scrub',
     title: 'Follow the scroll position with CSS only',
