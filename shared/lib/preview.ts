@@ -61,6 +61,10 @@ export const preview = (id: string, setup: PreviewSetup, tries: Tries = {}) => {
     })
     button.before(item)
   }
+  // An open list closes when the pointer goes down outside it, or on blur. That
+  // would move the bar away before the click lands, so the press stays here.
+  actions.addEventListener('pointerdown', event => event.stopPropagation())
+  actions.addEventListener('mousedown', event => event.preventDefault())
   actions.hidden = false
   button.addEventListener('click', restart)
 }
