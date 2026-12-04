@@ -183,4 +183,41 @@ test.describe('reveal copyable examples', () => {
       'pending'
     )
   })
+
+  test('controls: Show reveals off screen, Hide puts everything back, Reset starts over', async ({
+    page,
+  }) => {
+    await openDocument(page, find(revealExamples, 'controls'))
+    const items = page.locator('#page .item')
+    await expect(items.last()).toHaveAttribute('data-reveal-state', 'pending')
+
+    await page.locator('#show').click()
+    await expect(page.locator('#page [data-reveal-state="revealed"]')).toHaveCount(4)
+    expect(await page.locator('#page').evaluate(box => box.scrollTop)).toBe(0)
+
+    await page.locator('#hide').click()
+    await expect(page.locator('#page [data-reveal-state="pending"]')).toHaveCount(4)
+
+    await page.locator('#show').click()
+    await expect(page.locator('#page [data-reveal-state="revealed"]')).toHaveCount(4)
+
+    await page.locator('#reset').click()
+    await expect(page.locator('#page [data-reveal-state="pending"]')).toHaveCount(4)
+  })
+
+  test('presets: named options apply and an effect of your own CSS stays', async ({ page }) => {
+    await openDocument(page, find(revealExamples, 'presets'))
+    const hero = page.locator('#page .item').first()
+    await expect(hero).toHaveAttribute('data-reveal-state', 'pending')
+    await expect(hero).toHaveAttribute('data-reveal', 'up blur')
+    await expect(hero).toHaveCSS('filter', /blur/)
+    const tilt = page.locator('[data-reveal="tilt"]')
+    await expect(tilt).toHaveAttribute('data-reveal-state', 'pending')
+    await expect(tilt).toHaveCSS('rotate', '8deg')
+    await expect(page.locator('[data-reveal="zoom"]')).toHaveCount(2)
+
+    await scrollBox(page, 10_000)
+    await expect(tilt).toHaveAttribute('data-reveal-state', 'revealed')
+    await expect(tilt).toHaveCSS('rotate', 'none')
+  })
 })

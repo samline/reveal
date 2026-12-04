@@ -1,5 +1,5 @@
 import { autoReveal, reveal, REVEAL_EASINGS, REVEAL_EFFECTS } from '../vanilla/index.js'
-import type { AutoInitController } from '../vanilla/index.js'
+import type { ElementTarget, RevealController } from '../vanilla/index.js'
 
 /**
  * Classic script for pages without a build step. It reveals every
@@ -11,7 +11,7 @@ import type { AutoInitController } from '../vanilla/index.js'
 const script = typeof document !== 'undefined' ? document.currentScript : null
 const manual = script?.hasAttribute('data-manual') ?? false
 
-let controller: AutoInitController | null = null
+let controller: RevealController | null = null
 
 const api = {
   reveal,
@@ -24,6 +24,12 @@ const api = {
     controller = autoReveal(options)
     return controller
   },
+  /** `refresh()` of the automatic run. Safe before it exists; returns its controller or `null`. */
+  refresh: () => controller?.refresh() ?? null,
+  /** `show(target?)` of the automatic run. Safe before it exists. */
+  show: (target?: ElementTarget) => controller?.show(target) ?? null,
+  /** `hide(target?)` of the automatic run. Safe before it exists. */
+  hide: (target?: ElementTarget) => controller?.hide(target) ?? null,
   /** The controller of the automatic run, or `null`. */
   get controller() {
     return controller

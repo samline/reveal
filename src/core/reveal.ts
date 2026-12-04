@@ -1,11 +1,11 @@
 // DOM-free part of reveal: types, constants and pure helpers. The DOM
 // controller lives in src/vanilla/reveal.ts.
-import { type AutoInitController, type ElementTarget } from '@samline/internal'
+import { type ElementTarget } from '@samline/internal'
 
-export type { AutoInitController, ElementTarget }
+export type { ElementTarget }
 
 /**
- * Effects shipped in `style.css`. An empty `data-reveal` means `'up'`. Several
+ * Effects shipped in `style.css`. An empty `data-reveal` means `'up'`; other values are effects of your own CSS. Several
  * can be combined with spaces (`'up blur'`): one direction and one wipe at most.
  */
 export const REVEAL_EFFECTS = [
@@ -50,10 +50,11 @@ export type RevealState = 'pending' | 'revealing' | 'revealed'
 
 export interface RevealOptions {
   /**
-   * Effect, or space-separated effects (`'up blur'`), for elements whose
-   * `data-reveal` is empty, missing or invalid. Defaults to `'up'`.
+   * Effect, space-separated effects (`'up blur'`) or the name of an effect of
+   * your own CSS, for elements whose `data-reveal` is empty or missing.
+   * Defaults to `'up'`.
    */
-  effect?: RevealEffect | `${RevealEffect} ${string}`
+  effect?: RevealEffect | (string & {})
   /** Transition length in milliseconds. Defaults to the CSS value (600). */
   duration?: number
   /** Delay before the transition in milliseconds. Defaults to the CSS value (0). */
@@ -118,11 +119,41 @@ export interface RevealOptions {
    * Called when an element is shown: when its transition starts, or right
    * away for elements that were already in view and never hidden.
    */
-  onReveal?: (element: Element) => void
+  onShow?: (element: Element) => void
   /** Called when an element becomes `revealed`: its transition ended, or it was shown without one. */
-  onRevealed?: (element: Element) => void
-  /** Called when a `repeat` element is hidden again after leaving the viewport. */
+  onEnd?: (element: Element) => void
+  /** Called when an element is hidden again: it left the viewport (`repeat`) or `hide()` was called. */
   onHide?: (element: Element) => void
+  /**
+   * Named sets of per-element options. An element whose `data-reveal` is a
+   * key uses them: its own attributes win, then the preset, then the options
+   * of the call. A preset holds no `root`, callbacks or presets.
+   */
+  presets?: Record<string, RevealPreset>
+}
+
+/** Options a preset can hold: the per-element ones. */
+export type RevealPreset = Omit<RevealOptions, 'root' | 'onShow' | 'onEnd' | 'onHide' | 'presets'>
+
+/** What `reveal()` and `autoReveal()` return. Inert without a DOM or matching elements. */
+export interface RevealController {
+  /** The elements currently controlled. */
+  readonly elements: Element[]
+  /**
+   * Reveal now, with the transition and the cascade, even off screen. Without
+   * `target`, every controlled element; otherwise the controlled ones among them.
+   */
+  show: (target?: ElementTarget) => RevealController
+  /** Hide again instantly and call `onHide`. Static elements stay visible. */
+  hide: (target?: ElementTarget) => RevealController
+  /** Merge `options` into the current ones and apply them again. */
+  update: (options: RevealOptions) => RevealController
+  /** Resolve the target again: new matches join, disconnected elements leave. */
+  refresh: () => RevealController
+  /** Resolves when no controlled element is queued or revealing. Never rejects. */
+  finished: () => Promise<void>
+  /** Stop observing and restore the markup. Idempotent. */
+  destroy: () => void
 }
 
 /** `detail` of the `reveal:show`, `reveal:end` and `reveal:hide` events. */
@@ -159,15 +190,6 @@ export const REDUCED_ATTRIBUTE = 'data-reveal-reduced'
 export const DEFAULT_ROOT_MARGIN = '0px 0px 64px 0px'
 /** Events are dispatched on the element as `reveal:show`, `reveal:end` and `reveal:hide`. */
 export const EVENT_PREFIX = 'reveal:'
-
-export const isEffect = (value: string | null): value is RevealEffect =>
-  (REVEAL_EFFECTS as readonly string[]).includes(value ?? '')
-
-/** Non-empty and every space-separated token is a known effect. */
-export const isEffectList = (value: string | null): boolean => {
-  const tokens = (value ?? '').split(/\s+/).filter(Boolean)
-  return tokens.length > 0 && tokens.every(token => isEffect(token))
-}
 
 export const isEasingPreset = (value: string): value is RevealEasing =>
   (REVEAL_EASINGS as readonly string[]).includes(value)

@@ -338,3 +338,95 @@ test('split text keeps underline and line-through, and caps a long cascade', asy
   expect(delay).toBeGreaterThan(700)
   expect(delay).toBeLessThanOrEqual(800.5)
 })
+
+type Controlled = { Reveal: { controller: { hide: () => unknown; show: () => unknown } } }
+
+test('hide().show() replays the transition of an element in view', async ({ load, page }) => {
+  await load(
+    '<div id="top" data-reveal data-reveal-duration="1500" style="height:100px">Top</div>',
+    'reveal'
+  )
+  await page.addStyleTag({ path: css })
+  const top = page.locator('#top')
+  await expect(top).toHaveAttribute('data-reveal-state', 'revealed')
+
+  await page.evaluate(() => {
+    const { controller } = (window as unknown as Controlled).Reveal
+    controller.hide()
+    controller.show()
+  })
+  await expect(top).toHaveAttribute('data-reveal-state', 'revealing')
+  // Nothing read the hidden style in between: only the flush makes it start from 0.
+  expect(Number(await opacity(page, '#top'))).toBeLessThan(1)
+  await expect(top).toHaveAttribute('data-reveal-state', 'revealed')
+  expect(await opacity(page, '#top')).toBe('1')
+})
+
+test('hide() stays hidden in view; leaving and entering again reveals', async ({ load, page }) => {
+  await load(
+    below('<div id="card" data-reveal data-reveal-duration="100" style="height:100px">Card</div>'),
+    'reveal'
+  )
+  await page.addStyleTag({ path: css })
+  const card = page.locator('#card')
+  await expect(card).toHaveAttribute('data-reveal-state', 'pending')
+
+  await card.scrollIntoViewIfNeeded()
+  await expect(card).toHaveAttribute('data-reveal-state', 'revealed')
+
+  await page.evaluate(() => (window as unknown as Controlled).Reveal.controller.hide())
+  await expect(card).toHaveAttribute('data-reveal-state', 'pending')
+  // Still in view: a few frames later it is still hidden.
+  await page.evaluate(
+    () => new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done)))
+  )
+  await expect(card).toHaveAttribute('data-reveal-state', 'pending')
+  expect(await opacity(page, '#card')).toBe('0')
+
+  await page.evaluate(() => window.scrollTo(0, 0))
+  await expect(card).toHaveAttribute('data-reveal-state', 'pending')
+  await card.scrollIntoViewIfNeeded()
+  await expect(card).toHaveAttribute('data-reveal-state', 'revealed')
+  await expect.poll(() => opacity(page, '#card')).toBe('1')
+})
+
+test('a custom effect written in CSS works and fades without any', async ({ load, page }) => {
+  await load(
+    below(
+      '<div id="tilt" data-reveal="tilt" data-reveal-duration="100" style="height:100px">Tilt</div><div id="bare" data-reveal="nothing" data-reveal-duration="100" style="height:100px">Bare</div>'
+    ),
+    'reveal'
+  )
+  await page.addStyleTag({ path: css })
+  await page.addStyleTag({
+    content: "[data-reveal~='tilt'][data-reveal-state='pending'] { rotate: 8deg }",
+  })
+  const tilt = page.locator('#tilt')
+  await expect(tilt).toHaveAttribute('data-reveal-state', 'pending')
+  await expect(tilt).toHaveAttribute('data-reveal', 'tilt')
+  await expect(tilt).toHaveCSS('rotate', '8deg')
+  await expect(tilt).toHaveCSS('opacity', '0')
+  await expect(page.locator('#bare')).toHaveCSS('opacity', '0')
+  await expect(page.locator('#bare')).toHaveCSS('translate', /^(none|0px)/)
+
+  await tilt.scrollIntoViewIfNeeded()
+  await expect(tilt).toHaveAttribute('data-reveal-state', 'revealed')
+  await expect(tilt).toHaveCSS('opacity', '1')
+  await expect(tilt).toHaveCSS('rotate', 'none')
+})
+
+test('Reveal.show() reveals everything off screen with the transition', async ({ load, page }) => {
+  await load(
+    below(
+      '<div class="far" data-reveal data-reveal-duration="100" style="height:100px">A</div><div class="far" data-reveal data-reveal-duration="100" style="height:100px">B</div>'
+    ),
+    'reveal'
+  )
+  await page.addStyleTag({ path: css })
+  await expect(page.locator('.far[data-reveal-state="pending"]')).toHaveCount(2)
+
+  await page.evaluate(() => (window as unknown as { Reveal: { show: () => void } }).Reveal.show())
+  await expect(page.locator('.far[data-reveal-state="revealed"]')).toHaveCount(2)
+  await expect(page.locator('.far').first()).toHaveCSS('opacity', '1')
+  expect(await page.evaluate(() => window.scrollY)).toBe(0)
+})

@@ -172,6 +172,96 @@ document.querySelector('#reset').addEventListener('click', () => {
     },
   },
   {
+    id: 'controls',
+    tab: 'Controls',
+    title: 'Show and hide from your own code',
+    description:
+      'The controller returned by Reveal.auto() and autoReveal() has show() and hide(): show reveals now, with the transition and the cascade, even off screen; hide puts the elements back instantly. Reset starts over.',
+    files: {
+      html: `<div class="controls">
+  <button id="show" type="button">Show</button>
+  <button id="hide" type="button">Hide</button>
+  <button id="reset" type="button">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
+    Reset
+  </button>
+</div>
+<div id="page" tabindex="0" role="region" aria-label="Scrollable page">
+  <p class="spacer">Scroll down, or press Show</p>
+  <div class="item" data-reveal>One</div>
+  <div class="item" data-reveal>Two</div>
+  <div class="item" data-reveal>Three</div>
+  <div class="item" data-reveal>Four</div>
+</div>`,
+      css: `.controls { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-bottom: 0.75rem; }
+#reset { display: inline-flex; align-items: center; gap: 0.5rem; }
+#page { height: 16rem; overflow-y: auto; display: grid; gap: 0.75rem; padding: 1rem; border: 1px solid #ccc; }
+.spacer { min-height: 24rem; margin: 0; }
+.item { padding: 1.25rem; border: 1px solid #ccc; }`,
+      js: `const page = document.querySelector('#page')
+let controller = Reveal.auto({ root: page, stagger: 80 })
+
+document.querySelector('#show').addEventListener('click', () => controller.show())
+document.querySelector('#hide').addEventListener('click', () => controller.hide())
+document.querySelector('#reset').addEventListener('click', () => {
+  page.scrollTop = 0
+  controller = Reveal.auto({ root: page, stagger: 80 })
+})`,
+      esm: `import { autoReveal } from '@samline/reveal'
+import '@samline/reveal/style.css'
+
+const page = document.querySelector('#page')
+let controller = autoReveal({ root: page, stagger: 80 })
+
+document.querySelector('#show').addEventListener('click', () => controller.show())
+document.querySelector('#hide').addEventListener('click', () => controller.hide())
+document.querySelector('#reset').addEventListener('click', () => {
+  page.scrollTop = 0
+  controller.destroy()
+  controller = autoReveal({ root: page, stagger: 80 })
+})`,
+    },
+  },
+  {
+    id: 'presets',
+    tab: 'Presets',
+    title: 'Name your effects with presets and CSS',
+    description:
+      'presets maps a data-reveal name to per-element options: its effect, duration, delay and more. Any other data-reveal value is left alone, so your own CSS can define an effect, and it fades when you define none.',
+    files: {
+      html: `<div id="page" tabindex="0" role="region" aria-label="Scrollable page">
+  <p class="spacer">Scroll down, then back up</p>
+  <div class="item" data-reveal="hero" data-reveal-repeat>hero: up blur, 900ms</div>
+  <div class="item" data-reveal="card" data-reveal-repeat>card: zoom</div>
+  <div class="item" data-reveal="card" data-reveal-repeat>card: zoom</div>
+  <div class="item" data-reveal="tilt" data-reveal-repeat>tilt: your own CSS</div>
+</div>`,
+      css: `#page { height: 16rem; overflow-y: auto; display: grid; gap: 0.75rem; padding: 1rem; border: 1px solid #ccc; }
+.spacer { min-height: 24rem; margin: 0; }
+.item { padding: 1.25rem; border: 1px solid #ccc; }
+/* An effect of your own: the script leaves the value alone. */
+[data-reveal~='tilt'][data-reveal-state='pending'] { rotate: 8deg; }`,
+      js: `// Called before the DOM is ready, this replaces the automatic start.
+Reveal.auto({
+  root: document.querySelector('#page'),
+  presets: {
+    hero: { effect: 'up blur', duration: 900 },
+    card: { effect: 'zoom', stagger: 90 },
+  },
+})`,
+      esm: `import { autoReveal } from '@samline/reveal'
+import '@samline/reveal/style.css'
+
+autoReveal({
+  root: document.querySelector('#page'),
+  presets: {
+    hero: { effect: 'up blur', duration: 900 },
+    card: { effect: 'zoom', stagger: 90 },
+  },
+})`,
+    },
+  },
+  {
     id: 'conditions',
     tab: 'Conditions',
     title: 'Per-element conditions',

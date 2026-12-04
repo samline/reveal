@@ -39,29 +39,30 @@ Combine effects with spaces, as in `data-reveal="up blur"`: one direction (`up`,
 
 ## Options
 
-| Option                         | Default                               | Description                                                                                                                         |
-| ------------------------------ | ------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
-| `effect`                       | `'up'`                                | Effect, or space-separated effects, for elements whose `data-reveal` is empty or unknown                                            |
-| `duration`                     | CSS (`600`)                           | Transition length in milliseconds                                                                                                   |
-| `delay`                        | CSS (`0`)                             | Delay in milliseconds                                                                                                               |
-| `distance`                     | CSS (`'0.75rem'`)                     | CSS length for the directional effects                                                                                              |
-| `stagger`                      | `0`                                   | Milliseconds added per element when several are revealed together, in document order                                                |
-| `staggerFrom`                  | `'start'`                             | `'start'`, `'end'`, `'center'`, `'edges'` or `'random'`; the container attribute wins                                               |
-| `staggerGrid`                  | `false`                               | Cascade over rows and columns; the container attribute wins                                                                         |
-| `staggerEase`                  | `'linear'`                            | `'linear'` or `'out'`; the container attribute wins                                                                                 |
-| `staggerMax`                   | none                                  | Longest cascade in milliseconds; the container attribute wins                                                                       |
-| `split`                        | none                                  | `'words'` or `'chars'`; `data-reveal-split` wins                                                                                    |
-| `easing`                       | CSS (`'smooth'`)                      | Preset or CSS timing function; `data-reveal-easing` wins                                                                            |
-| `media`                        | —                                     | Media query; while it does not match, elements are shown as is                                                                      |
-| `reducedMotion`                | `'show'`                              | `'fade'` keeps a fade under reduced motion instead of showing everything at once                                                    |
-| `repeat`                       | `false`                               | Hide again after leaving and reveal on every entry                                                                                  |
-| `root`                         | viewport                              | Scroll container to observe against                                                                                                 |
-| `rootMargin`                   | `'0px 0px 64px 0px'`                  | Grows the root so reveals start just before entering; if the browser rejects it, the call returns a no-op and content stays visible |
-| `threshold`                    | `0`                                   | Share of the element that must be visible, `0` to `1`                                                                               |
-| `onReveal(element)`            | —                                     | When an element is shown: its transition starts, or right away if it was in view on load                                            |
-| `onRevealed(element)`          | —                                     | When an element becomes `revealed`: after its transition, or right away if it has none                                              |
-| `onHide(element)`              | —                                     | When a `repeat` element is hidden again                                                                                             |
-| `selector`, `scope`, `observe` | `'[data-reveal]'`, `document`, `true` | `autoReveal` only                                                                                                                   |
+| Option                         | Default                               | Description                                                                                                                                        |
+| ------------------------------ | ------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `effect`                       | `'up'`                                | Effect, space-separated effects or one of your own CSS, for elements whose `data-reveal` is empty                                                  |
+| `duration`                     | CSS (`600`)                           | Transition length in milliseconds                                                                                                                  |
+| `delay`                        | CSS (`0`)                             | Delay in milliseconds                                                                                                                              |
+| `distance`                     | CSS (`'0.75rem'`)                     | CSS length for the directional effects                                                                                                             |
+| `stagger`                      | `0`                                   | Milliseconds added per element when several are revealed together, in document order                                                               |
+| `staggerFrom`                  | `'start'`                             | `'start'`, `'end'`, `'center'`, `'edges'` or `'random'`; the container attribute wins                                                              |
+| `staggerGrid`                  | `false`                               | Cascade over rows and columns; the container attribute wins                                                                                        |
+| `staggerEase`                  | `'linear'`                            | `'linear'` or `'out'`; the container attribute wins                                                                                                |
+| `staggerMax`                   | none                                  | Longest cascade in milliseconds; the container attribute wins                                                                                      |
+| `split`                        | none                                  | `'words'` or `'chars'`; `data-reveal-split` wins                                                                                                   |
+| `easing`                       | CSS (`'smooth'`)                      | Preset or CSS timing function; `data-reveal-easing` wins                                                                                           |
+| `media`                        | —                                     | Media query; while it does not match, elements are shown as is                                                                                     |
+| `reducedMotion`                | `'show'`                              | `'fade'` keeps a fade under reduced motion instead of showing everything at once                                                                   |
+| `repeat`                       | `false`                               | Hide again after leaving and reveal on every entry                                                                                                 |
+| `root`                         | viewport                              | Scroll container to observe against                                                                                                                |
+| `rootMargin`                   | `'0px 0px 64px 0px'`                  | Grows the root so reveals start just before entering; if the browser rejects it, the call returns a destroyed controller and content stays visible |
+| `threshold`                    | `0`                                   | Share of the element that must be visible, `0` to `1`                                                                                              |
+| `onShow(element)`              | —                                     | When an element is shown: its transition starts, or right away if it was in view on load                                                           |
+| `onEnd(element)`               | —                                     | When an element becomes `revealed`: after its transition, or right away if it has none                                                             |
+| `onHide(element)`              | —                                     | When an element is hidden again: a `repeat` element left, or `hide()` was called                                                                   |
+| `presets`                      | none                                  | `{ name: options }`: elements whose whole `data-reveal` value is `name` use those per-element options; their attributes win                        |
+| `selector`, `scope`, `observe` | `'[data-reveal]'`, `document`, `true` | `autoReveal` only                                                                                                                                  |
 
 Elements cascade with the others of their closest `data-reveal-stagger` container; elements outside any container cascade with the others of the same call that share the `stagger` value. Only elements revealed in the same frame cascade, so content scrolled in one by one is never delayed. The pattern attributes (`from`, `grid`, `ease`, `max`) are read from the same container; the options apply to elements without one, and calls with different patterns never cascade together.
 
@@ -89,13 +90,13 @@ Easing presets, set with `data-reveal-easing` or the `easing` option: `smooth` (
 
 Dispatched on the element, bubbling, with `detail: { animated: boolean }`. `animated` is `false` when the element is shown or hidden without a transition: in view on load, media query not matching, reduced motion, or a media query that stops matching while the element is revealing.
 
-| Event         | When                                                       |
-| ------------- | ---------------------------------------------------------- |
-| `reveal:show` | An element is shown, exactly when `onReveal` is called     |
-| `reveal:end`  | An element becomes `revealed`, together with `onRevealed`  |
-| `reveal:hide` | A `repeat` element is hidden again, together with `onHide` |
+| Event         | When                                                 |
+| ------------- | ---------------------------------------------------- |
+| `reveal:show` | An element is shown, exactly when `onShow` is called |
+| `reveal:end`  | An element becomes `revealed`, together with `onEnd` |
+| `reveal:hide` | An element is hidden again, together with `onHide`   |
 
-Nothing fires after the cleanup.
+Nothing fires after `destroy()`.
 
 ## States
 

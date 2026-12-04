@@ -33,21 +33,21 @@ const cards = Array.from({ length: 24 }, (_, i) => `Card ${String(i + 1).padStar
 </reveal-demo>
 
 <script>
-  import { reveal, type RevealEffect } from '@samline/reveal'
+  import { reveal, type RevealController, type RevealEffect } from '@samline/reveal'
 
   for (const root of document.querySelectorAll<HTMLElement>('reveal-demo')) {
     const scroller = root.querySelector<HTMLElement>('.scroller')!
     const cards = scroller.querySelectorAll<HTMLElement>('[data-reveal]')
     const repeat = root.querySelector<HTMLInputElement>('[data-repeat]')!
-    let stop = () => {}
+    let controller: RevealController | null = null
 
     const start = () => {
-      stop()
+      controller?.destroy()
       const effect = root.querySelector<HTMLInputElement>('[name="reveal-demo-effect"]:checked')!
         .value as RevealEffect
       cards.forEach(card => card.setAttribute('data-reveal', effect))
       scroller.scrollTop = 0
-      stop = reveal(cards, { root: scroller, stagger: 70, repeat: repeat.checked })
+      controller = reveal(cards, { root: scroller, stagger: 70, repeat: repeat.checked })
     }
 
     root.addEventListener('change', start)

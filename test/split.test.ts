@@ -208,26 +208,26 @@ describe('split lifecycle', () => {
     emit(node, 'in')
     emit(node, 'below')
     expect(node.querySelectorAll('[data-reveal-split-visual]').length).toBe(1)
-    stop()
+    stop.destroy()
     expect(node.innerHTML).toBe(html)
     expect(node.outerHTML).toBe(before)
-    stop()
+    stop.destroy()
     expect(node.outerHTML).toBe(before)
   })
 
   it('reveals the element, with events for the element only', async () => {
     const node = split('one two three', { 'data-reveal-split': 'words' })
-    const onReveal = vi.fn()
-    const onRevealed = vi.fn()
-    reveal(node, { onReveal, onRevealed })
+    const onShow = vi.fn()
+    const onEnd = vi.fn()
+    reveal(node, { onShow, onEnd })
     hidden(node)
     emit(node, 'in')
     await tick()
     expect(state(node)).toBe('revealing')
     vi.advanceTimersByTime(60)
     expect(state(node)).toBe('revealed')
-    expect(onReveal).toHaveBeenCalledWith(node)
-    expect(onRevealed).toHaveBeenCalledWith(node)
+    expect(onShow).toHaveBeenCalledWith(node)
+    expect(onEnd).toHaveBeenCalledWith(node)
     expect(node.querySelectorAll('[data-reveal-segment]').length).toBe(3)
   })
 
@@ -284,7 +284,7 @@ describe('split timing', () => {
     })
     const stop = reveal(node)
     hidden(node)
-    stop()
+    stop.destroy()
     expect(variable(node, '--reveal-split-stagger')).toBe('')
     expect(variable(node, '--reveal-split-count')).toBe('')
   })
@@ -298,10 +298,10 @@ describe('split restore and generated markup', () => {
     hidden(a)
     hidden(b)
     a.innerHTML = 'brand <b>new</b> content'
-    expect(() => stop()).not.toThrow()
+    expect(() => stop.destroy()).not.toThrow()
     expect(a.innerHTML).toBe('brand <b>new</b> content')
     expect(b.innerHTML).toBe('three four')
-    expect(() => stop()).not.toThrow()
+    expect(() => stop.destroy()).not.toThrow()
   })
 
   it('survives a text replacement of the element', () => {
@@ -309,7 +309,7 @@ describe('split restore and generated markup', () => {
     const stop = reveal(node)
     hidden(node)
     node.textContent = 'changed'
-    stop()
+    stop.destroy()
     expect(node.innerHTML).toBe('changed')
   })
 
@@ -317,13 +317,13 @@ describe('split restore and generated markup', () => {
     const node = split('one two three', { 'data-reveal-split': 'words' })
     reveal(node)
     hidden(node)
-    const onReveal = vi.fn()
-    reveal('span', { onReveal })
+    const onShow = vi.fn()
+    reveal('span', { onShow })
     emit(node.querySelector('[data-reveal-segment]')!, 'below')
     expect(node.querySelector('[data-reveal-segment]')!.hasAttribute('data-reveal-state')).toBe(
       false
     )
-    expect(onReveal).not.toHaveBeenCalled()
+    expect(onShow).not.toHaveBeenCalled()
   })
 
   it('splits through autoReveal and restores on destroy', () => {

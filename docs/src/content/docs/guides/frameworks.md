@@ -8,7 +8,7 @@ sidebar:
   order: 5
 ---
 
-`reveal` returns a cleanup, so it fits every framework's mount and unmount hooks. Import the stylesheet once, for example in your app entry.
+`reveal` returns a controller, and its `destroy` method is the cleanup, so it fits every framework's mount and unmount hooks. Import the stylesheet once, for example in your app entry.
 
 ## React
 
@@ -19,7 +19,7 @@ import { useEffect, useRef } from 'react'
 
 export function Features({ items }) {
   const list = useRef(null)
-  useEffect(() => reveal(list.current.children, { stagger: 80 }), [items])
+  useEffect(() => reveal(list.current.children, { stagger: 80 }).destroy, [items])
   return (
     <ul ref={list}>
       {items.map(item => (
@@ -40,9 +40,9 @@ import { onMounted, onBeforeUnmount, ref } from 'vue'
 import { reveal } from '@samline/reveal'
 
 const list = ref()
-let stop
-onMounted(() => (stop = reveal(list.value.children, { stagger: 80 })))
-onBeforeUnmount(() => stop?.())
+let controller
+onMounted(() => (controller = reveal(list.value.children, { stagger: 80 })))
+onBeforeUnmount(() => controller?.destroy())
 </script>
 ```
 
@@ -52,7 +52,7 @@ onBeforeUnmount(() => stop?.())
 <script>
   import { reveal } from '@samline/reveal'
 
-  const revealChildren = node => ({ destroy: reveal(node.children, { stagger: 80 }) })
+  const revealChildren = node => reveal(node.children, { stagger: 80 })
 </script>
 
 <ul use:revealChildren>…</ul>
@@ -71,7 +71,7 @@ For a page built from many components, call `autoReveal()` once. It watches the 
 </script>
 ```
 
-Server rendering is safe: on the server `reveal` and `autoReveal` return no-ops, and server HTML is visible until the script runs, so there is no blank first paint.
+Server rendering is safe: on the server `reveal` and `autoReveal` return controllers whose methods do nothing, and server HTML is visible until the script runs, so there is no blank first paint.
 
 ## Shopify
 

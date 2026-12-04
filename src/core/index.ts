@@ -17,7 +17,8 @@ export type {
   RevealEventDetail,
   RevealState,
   RevealOptions,
+  RevealPreset,
+  RevealController,
   AutoRevealOptions,
-  AutoInitController,
   ElementTarget,
 } from './reveal.js'

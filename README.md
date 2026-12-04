@@ -30,7 +30,7 @@ pnpm add @samline/reveal
 bun add @samline/reveal
 ```
 
-Any modern browser; without IntersectionObserver, content simply stays visible. On the server, every function returns a no-op. No runtime dependencies.
+Any modern browser; without IntersectionObserver, content simply stays visible. On the server, every function returns a controller whose methods do nothing. No runtime dependencies.
 
 ## Quick start
 
@@ -65,7 +65,7 @@ For Shopify, WordPress or plain HTML pages without a build step, load the styles
 ></script>
 ```
 
-The bundle defines `window.Reveal`. Add `data-manual` to the script tag and call `Reveal.auto(options)` to start it with your own options.
+The bundle defines `window.Reveal`. Add `data-manual` to the script tag and call `Reveal.auto(options)` to start it with your own options. `Reveal.show()`, `Reveal.hide()` and `Reveal.refresh()` act on the automatic run.
 
 ## Capabilities
 
@@ -97,16 +97,24 @@ Twelve effects (`up`, `down`, `left`, `right`, `fade`, `zoom`, `blur`, `rotate`,
 
 `data-reveal-media` animates only while a media query matches, and `data-reveal-threshold` and `data-reveal-margin` override the observer per element. With `data-reveal-reduced="fade"`, visitors who prefer reduced motion still get a fade instead of nothing.
 
+### Controller
+
+`reveal()` and `autoReveal()` return a controller: `show()` reveals now, even off screen, with the transition and the cascade; `hide()` puts elements back instantly; `update(options)` and `refresh()` re-apply the options or the target without a flash; `finished()` resolves when nothing is queued or revealing; `destroy()` restores the markup.
+
+### Custom effects and presets
+
+A `data-reveal` value that is not a built-in effect is left as is, so your own CSS defines it (`[data-reveal~='tilt'][data-reveal-state='pending'] { rotate: 8deg }`); without CSS of its own it fades. The `presets` option names sets of per-element options: `{ hero: { effect: 'up blur', duration: 900 } }` makes `data-reveal="hero"` use them.
+
 ### Events
 
-`reveal:show`, `reveal:end` and `reveal:hide` bubble from the element with `detail.animated`, next to the `onReveal`, `onRevealed` and `onHide` callbacks.
+`reveal:show`, `reveal:end` and `reveal:hide` bubble from the element with `detail.animated`, next to the `onShow`, `onEnd` and `onHide` callbacks.
 
 ## API at a glance
 
 | API                                                                | Purpose                                                                                                                                            |
 | ------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `autoReveal(options?)`                                             | Reveal every `[data-reveal]`, including elements added later.                                                                                      |
-| `reveal(target?, options?)`                                        | Reveal a selector, element or list. Returns a cleanup.                                                                                             |
+| `autoReveal(options?)`                                             | Reveal every `[data-reveal]`, including elements added later. Returns a `RevealController`.                                                        |
+| `reveal(target?, options?)`                                        | Reveal a selector, element or list. Returns a `RevealController`: `elements`, `show`, `hide`, `update`, `refresh`, `finished`, `destroy`.          |
 | `REVEAL_EFFECTS`                                                   | The effect names.                                                                                                                                  |
 | `REVEAL_EASINGS`                                                   | The easing preset names.                                                                                                                           |
 | `REVEAL_STAGGER_FROM`, `REVEAL_STAGGER_EASE`                       | The cascade origins and spacings.                                                                                                                  |
@@ -114,7 +122,7 @@ Twelve effects (`up`, `down`, `left`, `right`, `fade`, `zoom`, `blur`, `rotate`,
 | `data-reveal-*` attributes                                         | Effect, duration, delay, distance, easing, repeat, stagger (and its from, grid, ease and max), split, scrub, threshold, margin, media and reduced. |
 | `--reveal-*` custom properties                                     | Duration, delay, easing, distance, scale, blur, rotate and scrub range.                                                                            |
 | `reveal:show`, `reveal:end`, `reveal:hide`                         | Bubbling events with `detail.animated` (`EVENT_PREFIX`).                                                                                           |
-| `easing`, `media`, `reducedMotion`, `onRevealed`                   | Options next to `effect`, `duration`, `delay`, `distance`, `stagger`, `repeat`, `root`, `rootMargin`, `threshold`, `onReveal` and `onHide`.        |
+| `easing`, `media`, `reducedMotion`, `presets`, `onEnd`             | Options next to `effect`, `duration`, `delay`, `distance`, `stagger`, `repeat`, `root`, `rootMargin`, `threshold`, `onShow` and `onHide`.          |
 | `staggerFrom`, `staggerGrid`, `staggerEase`, `staggerMax`, `split` | Cascade pattern and split text options.                                                                                                            |
 
 ### Entrypoints

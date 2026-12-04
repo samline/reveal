@@ -112,7 +112,7 @@ const sections = {
       vanilla: {
         label: 'Elements',
         entrypoint: 'reveal(target, options)',
-        description: 'Reveal a selector, element or list; returns a cleanup.',
+        description: 'Reveal a selector, element or list; returns a controller.',
       },
       browser: {
         label: 'Whole page',

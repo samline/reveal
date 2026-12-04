@@ -84,6 +84,33 @@ During the reveal, the stylesheet transitions `opacity`, `translate`, `scale`, `
 
 Effects use the individual `translate`, `scale`, `rotate` and `filter` properties, never `transform`, so an element's own `transform` keeps working.
 
+## Your own effects and presets
+
+A `data-reveal` value that is not a built-in effect is left as it is, so your CSS can define it. Without CSS of its own an unknown name simply fades. Only an empty or missing value takes the `effect` option.
+
+```css
+[data-reveal~='tilt'][data-reveal-state='pending'] {
+  rotate: 8deg;
+}
+```
+
+The `presets` option gives a name to a set of per-element options, so markup stays short. Precedence: the element's attributes, then the preset, then the options of the call. A preset holds only per-element options (no `root`, callbacks or presets), The preset name must be the whole `data-reveal` value (`hero`, not `hero up`), and only the names you define match.
+
+```js
+autoReveal({
+  presets: {
+    hero: { effect: 'up blur', duration: 900 },
+    card: { effect: 'zoom', stagger: 90 },
+  },
+})
+```
+
+```html
+<h1 data-reveal="hero">Headline</h1>
+```
+
+The original `data-reveal` value comes back on `destroy()`.
+
 ## Cascades
 
 Put `data-reveal-stagger` on a container to delay each element that enters together with the others, in document order:
@@ -139,7 +166,7 @@ Only elements revealed in the same frame cascade, as before. Without these attri
 - Do not change the content of a split element while it is active (`innerHTML`, `textContent`, a framework render): the split markup is not rebuilt. The cleanup never throws if you did, and leaves your new content alone.
 - Only text with plain inline formatting and `br` is split. An element with anything else inside (links, buttons, images, nested blocks, a nested `[data-reveal]` or `[lang]`, focusable or editable content) is revealed as a whole, untouched, and so are `data-reveal-scrub` elements. The decision is made before any change, so nothing is lost: an image's `alt` stays where it was.
 - The element's children are wrapped in a `span`, so use it on text blocks (headings, paragraphs), not on flex or grid containers. Delays compose: a cascade or `data-reveal-delay` on the element is added to each piece's own delay.
-- `onReveal` fires for the element when its pieces start; `onRevealed` and `reveal:end` fire once the last piece has finished. The events are for the element, never for its pieces, and `reveal()` ignores the generated markup, even with a broad selector such as `span`.
+- `onShow` fires for the element when its pieces start; `onEnd` and `reveal:end` fire once the last piece has finished. The events are for the element, never for its pieces, and `reveal()` ignores the generated markup, even with a broad selector such as `span`.
 
 ## Replay on every entry
 
@@ -149,7 +176,7 @@ Only elements revealed in the same frame cascade, as before. Without these attri
 reveal('.stat', {
   effect: 'zoom',
   repeat: true,
-  onReveal: stat => stat.classList.add('is-counting'),
+  onShow: stat => stat.classList.add('is-counting'),
   onHide: stat => stat.classList.remove('is-counting'),
 })
 ```

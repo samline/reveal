@@ -24,7 +24,7 @@ Install `@samline/reveal`, then follow the Package / ESM or the HTML / CDN path 
 
 - Any modern browser. Without IntersectionObserver, content simply stays visible.
 - Scrub mode needs scroll-driven animations (`animation-timeline: view()`); elsewhere scrub elements stay visible.
-- On the server, `reveal` and `autoReveal` return no-ops.
+- On the server, `reveal` and `autoReveal` return controllers whose methods do nothing.
 - No runtime dependencies.
 
 ## Install
@@ -48,7 +48,7 @@ autoReveal()
 </ul>
 ```
 
-`autoReveal()` reveals every `[data-reveal]` in the page, including elements added later. To reveal specific elements, call `reveal(target, options)`; both return a way to stop. Available as ESM and CommonJS (`require('@samline/reveal')`); the stylesheet is `@samline/reveal/style.css` (or `dist/style.css`).
+`autoReveal()` reveals every `[data-reveal]` in the page, including elements added later. To reveal specific elements, call `reveal(target, options)`; both return a controller with `show`, `hide`, `update`, `refresh`, `finished` and `destroy`. Available as ESM and CommonJS (`require('@samline/reveal')`); the stylesheet is `@samline/reveal/style.css` (or `dist/style.css`).
 
 ## HTML / CDN
 

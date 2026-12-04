@@ -2,6 +2,38 @@
 
 All notable changes to this package. Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions follow [semver](https://semver.org/).
 
+## [Unreleased]
+
+### Breaking
+
+- `reveal()` and `autoReveal()` return a `RevealController` (`elements`, `show`, `hide`, `update`, `refresh`, `finished`, `destroy`) instead of a bare cleanup function or `{ refresh, destroy }`.
+- The callbacks are named after the events: `onReveal` is now `onShow` and `onRevealed` is now `onEnd`. `onHide` is unchanged. There are no aliases.
+- An unknown, non-empty `data-reveal` value is no longer rewritten to the `effect` option: it is left as is, so your CSS can define the effect (and it fades when you define none). Only an empty or missing value takes `effect`.
+- Without a DOM, or when the observer rejects an option, the call returns a controller whose methods do nothing, instead of a no-op function. With no matching elements it returns a live controller (with no elements), so `refresh()` can add matches later; it used to return a no-op. `AutoInitController` is no longer exported.
+
+### Added
+
+- `controller.show(target?)` reveals now, even off screen, with the transition and the cascade; `controller.hide(target?)` hides again instantly and fires `onHide` and `reveal:hide`, and elements shown as is (reduced motion, media query not matching) stay visible. `hide().show()` replays the effect.
+- `controller.update(options)` merges options and applies them again; `controller.refresh()` resolves the target again (new matches join, disconnected elements leave). Neither flashes: pending elements stay pending, revealed ones stay revealed and fire no events again. With `autoReveal`, `update()` also applies to elements added later.
+- `controller.finished()` resolves when no controlled element is queued or revealing, and on `destroy()`.
+- `presets` option: `{ hero: { effect: 'up blur', duration: 900 } }` makes `data-reveal="hero"` use those per-element options (attributes win, then the preset, then the options of the call). The `RevealPreset` and `RevealController` types.
+- The `effect` option accepts the name of an effect of your own CSS, keeping autocomplete for the built-in ones.
+- `Reveal.show(target?)`, `Reveal.hide(target?)` and `Reveal.refresh()` act on the automatic run and are safe before it exists.
+- Examples: Controls and Presets.
+
+### Changed
+
+- `onHide` and `reveal:hide` also fire when `hide()` hides an element, not only when a `repeat` element leaves the viewport.
+- A callback that throws no longer affects the package: the error is reported with `reportError` (or rethrown in a microtask) and the cascade, `finished()` and the other elements carry on. Calling `destroy()`, `update()`, `refresh()`, `show()` or `hide()` inside a callback or an event listener is safe.
+- `show()` on an element the observer has not reported yet shows it without a transition.
+- Size budgets raised to 6600 B (`index.js`) and 6700 B (`reveal.global.js`) gzip for the controller and presets.
+
+### Upgrading from 1.x
+
+- Return value: `const stop = reveal('.card')` and `stop()` become `const controller = reveal('.card')` and `controller.destroy()`. In frameworks, `useEffect(() => reveal(ref.current), [])` becomes `useEffect(() => reveal(ref.current).destroy, [])`. `autoReveal()` still has `refresh()` and `destroy()`.
+- Callback names: `{ onReveal, onRevealed }` becomes `{ onShow, onEnd }`.
+- Unknown effect values: `<div data-reveal="spin">` used to become `data-reveal="up"` (or your `effect` option); now it stays `spin` and fades unless your CSS defines `[data-reveal~='spin']`. To keep the old result, write `data-reveal="up"` or leave the attribute empty.
+
 ## [1.2.0] - 2026-12-03
 
 ### Added
@@ -60,7 +92,6 @@ Existing markup behaves exactly as before: the new attributes and options are op
 ### Changed
 
 - Internal: the DOM controller moved from `src/core` to `src/vanilla`; `src/core` keeps the DOM-free types, constants and helpers. Public entries are unchanged.
-
 
 ## [1.0.1] - 2026-11-17
 

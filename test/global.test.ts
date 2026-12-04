@@ -52,4 +52,26 @@ describe('browser global', () => {
     emit(inside, 'below')
     expect(state(inside)).toBe('pending')
   })
+
+  it('shows, hides and refreshes the automatic run, and is safe before it exists', async () => {
+    const Reveal = await load('loading')
+    expect(Reveal.show()).toBeNull()
+    expect(Reveal.hide()).toBeNull()
+    expect(Reveal.refresh()).toBeNull()
+
+    const node = el()
+    document.dispatchEvent(new Event('DOMContentLoaded'))
+    emit(node, 'below')
+    expect(Reveal.show(node)).toBe(Reveal.controller)
+    await Promise.resolve()
+    expect(state(node)).toBe('revealing')
+
+    expect(Reveal.hide()).toBe(Reveal.controller)
+    expect(state(node)).toBe('pending')
+
+    const later = el()
+    expect(Reveal.refresh()).toBe(Reveal.controller)
+    expect(Reveal.controller?.elements).toContain(later)
+    expect(Reveal).toHaveProperty('autoReveal')
+  })
 })

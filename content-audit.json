@@ -24,7 +24,7 @@
       },
       {
         "name": "React, Vue, Svelte and Astro",
-        "evidence": "reveal() cleanup and autoReveal observe",
+        "evidence": "reveal() controller (destroy) and autoReveal observe",
         "destination": "docs/src/content/docs/guides/frameworks.md",
         "reviewed": true
       }
@@ -77,6 +77,18 @@
         "evidence": "tests/e2e/reveal.spec.ts (scrub)",
         "destination": "site/examples/scrub.astro",
         "reviewed": true
+      },
+      {
+        "name": "Show and hide from code",
+        "evidence": "test/controller.test.ts (show, hide, update, refresh, finished), tests/e2e/reveal.spec.ts (hide().show(), hide then scroll, Reveal.show), tests/e2e/examples.spec.ts",
+        "destination": "site/examples/controls.astro",
+        "reviewed": true
+      },
+      {
+        "name": "Presets and custom effects",
+        "evidence": "test/controller.test.ts (custom effects and presets), tests/e2e/reveal.spec.ts (custom effect), tests/e2e/examples.spec.ts",
+        "destination": "site/examples/presets.astro",
+        "reviewed": true
       }
     ],
     "onboarding": {
@@ -92,25 +104,25 @@
   "sources": [
     {
       "source": "README.md",
-      "sha256": "153d1a2facc1d475f111756cd02c580de1fa2effcbf9a391d06324fafcbbd172",
+      "sha256": "438a7557be5c39905cd250743764beb2ae4e352bfcde35042796d59bec84dc8b",
       "destination": "docs/src/content/docs/index.mdx",
       "reviewed": true
     },
     {
       "source": "src/browser/global.ts",
-      "sha256": "90f25bf991c4467b6f729f68e48060a00a80a83ae659a0441af2f83375a18aec",
+      "sha256": "f85c38937844239ab3de07afa1a8ee3849e4b5c1eaf74b97b40ff7771689246c",
       "destination": "docs/src/content/docs/reference/api.md",
       "reviewed": true
     },
     {
       "source": "src/core/index.ts",
-      "sha256": "97f6480dbb15d9cb86ab76be147873c71b823e7fc1025269572c62a7cf1ba729",
+      "sha256": "903146cd830478020707504ea0a597c112a5164bd41f9f253441d0ac94787e25",
       "destination": "docs/src/content/docs/reference/api.md",
       "reviewed": true
     },
     {
       "source": "src/core/reveal.ts",
-      "sha256": "101d849ce0ca87e0018ce36ce656e9f04df1c69904f81cee0805facecce8a90e",
+      "sha256": "923b085990b2206c5b7af5ef6970329ab423fd3460b4fe5e1bfff4f731dafaae",
       "destination": "docs/src/content/docs/reference/api.md",
       "reviewed": true
     },
@@ -128,7 +140,7 @@
     },
     {
       "source": "src/core/reveal.ts",
-      "sha256": "101d849ce0ca87e0018ce36ce656e9f04df1c69904f81cee0805facecce8a90e",
+      "sha256": "923b085990b2206c5b7af5ef6970329ab423fd3460b4fe5e1bfff4f731dafaae",
       "destination": "docs/src/content/docs/reference/configuration.md",
       "reviewed": true
     },
@@ -152,14 +164,14 @@
     },
     {
       "source": "src/core/reveal.ts",
-      "sha256": "101d849ce0ca87e0018ce36ce656e9f04df1c69904f81cee0805facecce8a90e",
+      "sha256": "923b085990b2206c5b7af5ef6970329ab423fd3460b4fe5e1bfff4f731dafaae",
       "destination": "docs/src/content/docs/guides/frameworks.md",
       "reviewed": true
     }
   ],
   "publicExports": [
     {
-      "source": "reveal, autoReveal",
+      "source": "reveal, autoReveal, RevealController",
       "destination": "docs/src/content/docs/reference/api.md",
       "reviewed": true
     },
@@ -169,7 +181,7 @@
       "reviewed": true
     },
     {
-      "source": "RevealOptions, AutoRevealOptions",
+      "source": "RevealOptions, AutoRevealOptions, RevealPreset",
       "destination": "docs/src/content/docs/reference/configuration.md",
       "reviewed": true
     },
@@ -184,5 +196,5 @@
       "reviewed": true
     }
   ],
-  "notes": "Content reviewed in the utils collection site (1.0.0), then moved to this repository's standalone site on 2026-11-14. Source hashes were recomputed against @samline/reveal@1.2.0."
+  "notes": "Content reviewed in the utils collection site (1.0.0), then moved to this repository's standalone site on 2026-11-14. Source hashes were recomputed against the 2.0 sources."
 }

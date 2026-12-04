@@ -6,6 +6,7 @@ import revealDefault, {
   REVEAL_EFFECTS,
   autoReveal,
   reveal,
+  type RevealController,
 } from '../src/index.js'
 import * as vanilla from '../src/vanilla/index.js'
 import {
@@ -34,28 +35,28 @@ afterEach(() => {
 describe('initial position', () => {
   it('never hides elements that start in view', async () => {
     const node = el()
-    const onReveal = vi.fn()
-    reveal(node, { onReveal })
+    const onShow = vi.fn()
+    reveal(node, { onShow })
 
     emit(node, 'in')
     await tick()
     expect(state(node)).toBe('revealed')
-    expect(onReveal).toHaveBeenCalledWith(node)
+    expect(onShow).toHaveBeenCalledWith(node)
   })
 
   it('hides elements below the fold and reveals them on entry', async () => {
     const node = el()
-    const onReveal = vi.fn()
-    reveal(node, { onReveal })
+    const onShow = vi.fn()
+    reveal(node, { onShow })
 
     emit(node, 'below')
     expect(state(node)).toBe('pending')
-    expect(onReveal).not.toHaveBeenCalled()
+    expect(onShow).not.toHaveBeenCalled()
 
     emit(node, 'in')
     await tick()
     expect(state(node)).toBe('revealing')
-    expect(onReveal).toHaveBeenCalledTimes(1)
+    expect(onShow).toHaveBeenCalledTimes(1)
 
     vi.advanceTimersByTime(60)
     expect(state(node)).toBe('revealed')
@@ -92,8 +93,8 @@ describe('repeat', () => {
   it('hides again on leaving and reveals on every entry', async () => {
     const node = el()
     const onHide = vi.fn()
-    const onReveal = vi.fn()
-    reveal(node, { repeat: true, onHide, onReveal })
+    const onShow = vi.fn()
+    reveal(node, { repeat: true, onHide, onShow })
 
     emit(node, 'below')
     emit(node, 'in')
@@ -108,7 +109,7 @@ describe('repeat', () => {
     emit(node, 'in')
     await tick()
     expect(state(node)).toBe('revealing')
-    expect(onReveal).toHaveBeenCalledTimes(2)
+    expect(onShow).toHaveBeenCalledTimes(2)
   })
 
   it('stops after the first reveal without repeat', async () => {
@@ -123,17 +124,17 @@ describe('repeat', () => {
 })
 
 describe('settings', () => {
-  it('sets the effect and restores the attribute on cleanup', () => {
+  it('sets the effect on empty values, keeps others and restores on cleanup', () => {
     const missing = document.body.appendChild(document.createElement('div'))
     const invalid = el({ 'data-reveal': 'spin' })
     const valid = el({ 'data-reveal': 'left' })
     const stop = reveal([missing, invalid, valid], { effect: 'zoom' })
 
     expect(missing.getAttribute('data-reveal')).toBe('zoom')
-    expect(invalid.getAttribute('data-reveal')).toBe('zoom')
+    expect(invalid.getAttribute('data-reveal')).toBe('spin')
     expect(valid.getAttribute('data-reveal')).toBe('left')
 
-    stop()
+    stop.destroy()
     expect(missing.hasAttribute('data-reveal')).toBe(false)
     expect(invalid.getAttribute('data-reveal')).toBe('spin')
     expect(valid.getAttribute('data-reveal')).toBe('left')
@@ -158,7 +159,7 @@ describe('settings', () => {
     expect(node.style.getPropertyValue('--reveal-delay')).toBe('120ms')
     expect(node.style.getPropertyValue('--reveal-distance')).toBe('2rem')
 
-    stop()
+    stop.destroy()
     expect(node.style.getPropertyValue('--reveal-duration')).toBe('')
     expect(node.style.getPropertyValue('--reveal-delay')).toBe('40ms')
     expect(node.style.getPropertyValue('--reveal-distance')).toBe('')
@@ -259,11 +260,11 @@ describe('reduced motion', () => {
   it('never hides anything when motion is reduced', () => {
     installMotion(true)
     const node = el()
-    const onReveal = vi.fn()
-    reveal(node, { onReveal, repeat: true })
+    const onShow = vi.fn()
+    reveal(node, { onShow, repeat: true })
     emit(node, 'below')
     expect(state(node)).toBe('revealed')
-    expect(onReveal).toHaveBeenCalledTimes(1)
+    expect(onShow).toHaveBeenCalledTimes(1)
 
     emit(node, 'in')
     emit(node, 'below')
@@ -288,15 +289,15 @@ describe('reduced motion', () => {
 describe('lifecycle', () => {
   it('leaves scrub elements to CSS', () => {
     const node = el({ 'data-reveal': '', 'data-reveal-scrub': '' })
-    expect(reveal(node)).toBeTypeOf('function')
+    expect(reveal(node).elements).toEqual([])
     emit(node, 'below')
     expect(state(node)).toBeNull()
   })
 
   it('returns a no-op without elements or without a DOM', () => {
-    expect(() => reveal('.missing')()).not.toThrow()
+    expect(() => reveal('.missing').destroy()).not.toThrow()
     vi.stubGlobal('window', undefined)
-    expect(() => reveal('[data-reveal]')()).not.toThrow()
+    expect(() => reveal('[data-reveal]').destroy()).not.toThrow()
   })
 
   it('reveals [data-reveal] by default', () => {
@@ -308,13 +309,13 @@ describe('lifecycle', () => {
 
   it('cleans up state, timers and observers', async () => {
     const node = el()
-    const onReveal = vi.fn()
-    const stop = reveal(node, { onReveal })
+    const onShow = vi.fn()
+    const stop = reveal(node, { onShow })
     emit(node, 'below')
     emit(node, 'in')
     await tick()
-    stop()
-    stop()
+    stop.destroy()
+    stop.destroy()
 
     expect(state(node)).toBeNull()
     vi.advanceTimersByTime(100)
@@ -328,7 +329,7 @@ describe('lifecycle', () => {
     const stop = reveal(node)
     emit(node, 'below')
     emit(node, 'in')
-    stop()
+    stop.destroy()
     await tick()
     expect(state(node)).toBeNull()
   })
@@ -371,7 +372,7 @@ describe('autoReveal', () => {
 })
 
 describe('effect composition', () => {
-  it('keeps a valid list of effects and falls back when any token is unknown', () => {
+  it('keeps any list of effects, known or from your own CSS', () => {
     const composed = el({ 'data-reveal': 'up blur' })
     const wipe = el({ 'data-reveal': '  wipe-left   fade ' })
     const unknown = el({ 'data-reveal': 'up spin' })
@@ -379,8 +380,8 @@ describe('effect composition', () => {
 
     expect(composed.getAttribute('data-reveal')).toBe('up blur')
     expect(wipe.getAttribute('data-reveal')).toBe('  wipe-left   fade ')
-    expect(unknown.getAttribute('data-reveal')).toBe('zoom fade')
-    stop()
+    expect(unknown.getAttribute('data-reveal')).toBe('up spin')
+    stop.destroy()
     expect(unknown.getAttribute('data-reveal')).toBe('up spin')
   })
 })
@@ -403,9 +404,9 @@ describe('easing', () => {
     expect(attribute.style.getPropertyValue('--reveal-easing')).toBe('ease-in-out')
     expect(own.getAttribute('data-reveal-easing')).toBe('snappy')
 
-    stopPreset()
-    stopCustom()
-    stopOthers()
+    stopPreset.destroy()
+    stopCustom.destroy()
+    stopOthers.destroy()
     expect(preset.hasAttribute('data-reveal-easing')).toBe(false)
     expect(custom.style.getPropertyValue('--reveal-easing')).toBe('')
     expect(attribute.style.getPropertyValue('--reveal-easing')).toBe('')
@@ -463,11 +464,11 @@ describe('media condition', () => {
 
   it('shows elements as is while the query does not match', () => {
     const node = el({ 'data-reveal': '', 'data-reveal-media': '(min-width: 40rem)' })
-    const onReveal = vi.fn()
-    reveal(node, { onReveal })
+    const onShow = vi.fn()
+    reveal(node, { onShow })
     emit(node, 'below')
     expect(state(node)).toBe('revealed')
-    expect(onReveal).toHaveBeenCalledTimes(1)
+    expect(onShow).toHaveBeenCalledTimes(1)
   })
 
   it('hides while the query matches and shows pending elements when it stops matching', async () => {
@@ -496,7 +497,7 @@ describe('media condition', () => {
     setMedia(query, true)
     expect(state(pendingNode)).toBe('revealed')
 
-    stop()
+    stop.destroy()
     expect(queries.get(query)!.listeners.size).toBe(0)
   })
 
@@ -580,7 +581,7 @@ describe('reduced motion: fade', () => {
     vi.advanceTimersByTime(60)
     expect(state(faded)).toBe('revealed')
 
-    stop()
+    stop.destroy()
     expect(faded.hasAttribute('data-reveal-reduced')).toBe(false)
   })
 
@@ -601,7 +602,7 @@ describe('lifecycle events', () => {
   const listeners: Array<() => void> = []
   afterEach(() => listeners.splice(0).forEach(remove => remove()))
 
-  const record = (node: Element, onRevealed?: (element: Element) => void) => {
+  const record = (node: Element, onEnd?: (element: Element) => void) => {
     const log: Array<[string, boolean]> = []
     ;['show', 'end', 'hide'].forEach(name => {
       const listener = (event: Event) =>
@@ -609,7 +610,7 @@ describe('lifecycle events', () => {
       document.addEventListener(`reveal:${name}`, listener)
       listeners.push(() => document.removeEventListener(`reveal:${name}`, listener))
     })
-    return { log, node, onRevealed }
+    return { log, node, onEnd }
   }
 
   it('dispatches show, end and hide in order with detail.animated', async () => {
@@ -617,8 +618,8 @@ describe('lifecycle events', () => {
     const calls: string[] = []
     const { log } = record(node)
     reveal(node, {
-      onReveal: () => calls.push('onReveal'),
-      onRevealed: () => calls.push('onRevealed'),
+      onShow: () => calls.push('onShow'),
+      onEnd: () => calls.push('onEnd'),
       onHide: () => calls.push('onHide'),
     })
 
@@ -633,34 +634,34 @@ describe('lifecycle events', () => {
       ['end', true],
       ['hide', false],
     ])
-    expect(calls).toEqual(['onReveal', 'onRevealed', 'onHide'])
+    expect(calls).toEqual(['onShow', 'onEnd', 'onHide'])
   })
 
   it('reports instant reveals as not animated', () => {
     const node = el()
     const { log } = record(node)
-    const onRevealed = vi.fn()
-    reveal(node, { onRevealed })
+    const onEnd = vi.fn()
+    reveal(node, { onEnd })
     emit(node, 'in')
     expect(log).toEqual([
       ['show', false],
       ['end', false],
     ])
-    expect(onRevealed).toHaveBeenCalledWith(node)
+    expect(onEnd).toHaveBeenCalledWith(node)
   })
 
   it('reveals hidden elements with callbacks and events when reduced motion turns on', () => {
     const node = el()
     const { log } = record(node)
-    const onReveal = vi.fn()
-    const onRevealed = vi.fn()
-    reveal(node, { onReveal, onRevealed })
+    const onShow = vi.fn()
+    const onEnd = vi.fn()
+    reveal(node, { onShow, onEnd })
     emit(node, 'below')
-    expect(onReveal).not.toHaveBeenCalled()
+    expect(onShow).not.toHaveBeenCalled()
 
     setReducedMotion(true)
-    expect(onReveal).toHaveBeenCalledWith(node)
-    expect(onRevealed).toHaveBeenCalledWith(node)
+    expect(onShow).toHaveBeenCalledWith(node)
+    expect(onEnd).toHaveBeenCalledWith(node)
     expect(log).toEqual([
       ['show', false],
       ['end', false],
@@ -670,16 +671,16 @@ describe('lifecycle events', () => {
   it('fires nothing after cleanup', async () => {
     const node = el()
     const { log } = record(node)
-    const onRevealed = vi.fn()
-    const stop = reveal(node, { onRevealed })
+    const onEnd = vi.fn()
+    const stop = reveal(node, { onEnd })
     emit(node, 'below')
     emit(node, 'in')
     await tick()
     log.length = 0
-    stop()
+    stop.destroy()
     vi.advanceTimersByTime(100)
     expect(log).toEqual([])
-    expect(onRevealed).not.toHaveBeenCalled()
+    expect(onEnd).not.toHaveBeenCalled()
   })
 })
 
@@ -714,12 +715,12 @@ describe('robustness', () => {
     }
     vi.stubGlobal('IntersectionObserver', Strict)
     const node = el({ 'data-reveal': '', 'data-reveal-duration': '300' })
-    let stop: () => void = () => {}
+    let stop: RevealController = reveal(document.createElement('i'))
     expect(() => (stop = reveal(node, { rootMargin: 'foo', effect: 'zoom' }))).not.toThrow()
     expect(node.getAttribute('data-reveal')).toBe('')
     expect(node.style.getPropertyValue('--reveal-duration')).toBe('')
     expect(node.hasAttribute('data-reveal-state')).toBe(false)
-    expect(() => stop()).not.toThrow()
+    expect(() => stop.destroy()).not.toThrow()
   })
 
   it('does not touch an element whose call was destroyed before the cascade ran', async () => {
@@ -730,7 +731,7 @@ describe('robustness', () => {
     emit(other, 'below')
     emit(node, 'in')
     emit(other, 'in')
-    stop()
+    stop.destroy()
     other.style.setProperty('--reveal-delay', '7ms')
     await tick()
     expect(other.style.getPropertyValue('--reveal-delay')).toBe('7ms')
