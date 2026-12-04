@@ -75,7 +75,7 @@ Server rendering is safe: on the server `reveal` and `autoReveal` return control
 
 ## Shopify
 
-Load the pinned classic script once from theme assets. Copy the `dist/browser/reveal.global.js` to `assets/reveal.global.js` and `dist/style.css` to `assets/reveal.css` from the matching published release (`@samline/reveal@1.2.0`), then include it once in `layout/theme.liquid` before `</body>`:
+Load the pinned classic script once from theme assets. Copy the `dist/browser/reveal.global.js` to `assets/reveal.global.js` and `dist/style.css` to `assets/reveal.css` from the matching published release (`@samline/reveal@2.0.0`), then include it once in `layout/theme.liquid` before `</body>`:
 
 ```liquid
 {{ 'reveal.css' | asset_url | stylesheet_tag }}
@@ -100,12 +100,12 @@ See [Shopify's section events](https://shopify.dev/docs/storefronts/themes/best-
 
 ## WordPress
 
-Enqueue the pinned script and stylesheet from your theme or plugin, copied from the matching published release (`@samline/reveal@1.2.0`), in the `wp_enqueue_scripts` hook. The `strategy` argument needs WordPress 6.3 or later.
+Enqueue the pinned script and stylesheet from your theme or plugin, copied from the matching published release (`@samline/reveal@2.0.0`), in the `wp_enqueue_scripts` hook. The `strategy` argument needs WordPress 6.3 or later.
 
 ```php
 add_action('wp_enqueue_scripts', function () {
-  wp_enqueue_style('reveal', plugins_url('assets/reveal.css', __FILE__), [], '1.2.0');
-  wp_enqueue_script('reveal', plugins_url('assets/reveal.global.js', __FILE__), [], '1.2.0', [
+  wp_enqueue_style('reveal', plugins_url('assets/reveal.css', __FILE__), [], '2.0.0');
+  wp_enqueue_script('reveal', plugins_url('assets/reveal.global.js', __FILE__), [], '2.0.0', [
     'in_footer' => true,
     'strategy' => 'defer',
   ]);
