@@ -50,6 +50,13 @@ const tiles = Array.from({ length: 12 }, (_, i) => i + 1)
 <script>
   import { autoReveal } from '@samline/reveal'
   import { preview } from '../../shared/lib/preview'
+  import { scrollBox } from './_scroll'
+
+  const choose = (root: HTMLElement, value: string) => {
+    const from = root.querySelector<HTMLSelectElement>('[data-from]')!
+    from.value = value
+    from.dispatchEvent(new Event('change'))
+  }
 
   // Reset (from the gallery) restores the markup and the default settings.
   preview('stagger', root => {
@@ -74,6 +81,15 @@ const tiles = Array.from({ length: 12 }, (_, i) => i + 1)
       for (const control of [from, ease, grid]) control.removeEventListener('change', restart)
       controller.destroy()
     }
+  }, {
+    'From the edges': root => {
+      choose(root, 'edges')
+      scrollBox(root)
+    },
+    'Random order': root => {
+      choose(root, 'random')
+      scrollBox(root)
+    },
   })
 </script>
 

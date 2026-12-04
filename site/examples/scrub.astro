@@ -21,9 +21,21 @@ import './_shared.css'
 </div>
 
 <script>
-  document.querySelector('[data-support]')!.textContent = CSS.supports('(animation-timeline: view()) and (animation-range: entry)')
-    ? 'Scroll-driven animations are supported here.'
-    : 'This browser has no scroll-driven animations, so the content stays visible.'
+  import { preview } from '../../shared/lib/preview'
+  import { scrollBox } from './_scroll'
+
+  preview(
+    'scrub',
+    root => {
+      root.querySelector('[data-support]')!.textContent = CSS.supports(
+        '(animation-timeline: view()) and (animation-range: entry)'
+      )
+        ? 'Scroll-driven animations are supported here.'
+        : 'This browser has no scroll-driven animations, so the content stays visible.'
+      return () => {}
+    },
+    { 'All three effects': root => scrollBox(root) }
+  )
 </script>
 
 <style>

@@ -40,10 +40,15 @@ const effects = [
 <script>
   import { autoReveal } from '@samline/reveal'
   import { preview } from '../../shared/lib/preview'
+  import { scrollBox } from './_scroll'
 
   preview('effects', root => {
     const box = root.querySelector<HTMLElement>('[data-preview="effects"]')!
     return autoReveal({ scope: box, root: box })
+  }, {
+    Rotate: root => scrollBox(root, '[data-reveal="rotate"]'),
+    Wipes: root => scrollBox(root, '[data-reveal="wipe-up"]'),
+    'Slow blur': root => scrollBox(root),
   })
 </script>
 

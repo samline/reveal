@@ -41,10 +41,14 @@ const easings = ['smooth', 'snappy', 'spring', 'bounce'] as const
 <script>
   import { autoReveal } from '@samline/reveal'
   import { preview } from '../../shared/lib/preview'
+  import { scrollBox } from './_scroll'
 
   preview('compose', root => {
     const box = root.querySelector<HTMLElement>('[data-preview="compose"]')!
     return autoReveal({ scope: box, root: box })
+  }, {
+    'Combined effects': root => scrollBox(root, '.row'),
+    'Four easings': root => scrollBox(root),
   })
 </script>
 

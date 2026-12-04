@@ -33,3 +33,21 @@
   font-size: 0.875rem;
   color: var(--palette-specimen-text);
 }
+.reveal-example .controls button,
+.reveal-example .controls select {
+  min-height: 3.125rem;
+  padding: 0.5rem 1.4rem;
+  border: 0.0625rem solid var(--palette-button-border);
+  border-radius: 0.875rem;
+  background: var(--palette-button-surface);
+  color: var(--color-text);
+  font: 500 0.875rem/1.5 var(--font-sans);
+  cursor: pointer;
+}
+.reveal-example .controls select {
+  padding-inline: 1rem;
+  border-color: var(--color-border);
+  border-radius: var(--radius-control);
+  background: var(--color-bg-soft);
+  font-weight: 400;
+}

@@ -16,6 +16,7 @@ import './_shared.css'
 <script>
   import { autoReveal } from '@samline/reveal'
   import { preview } from '../../shared/lib/preview'
+  import { scrollBox } from './_scroll'
 
   preview('presets', root => {
     const box = root.querySelector<HTMLElement>('[data-preview="presets"]')!
@@ -27,6 +28,9 @@ import './_shared.css'
         card: { effect: 'zoom', stagger: 90 },
       },
     })
+  }, {
+    'Two cards': root => scrollBox(root, '[data-reveal="card"]'),
+    'Custom tilt': root => scrollBox(root),
   })
 </script>
 

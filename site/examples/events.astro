@@ -22,6 +22,7 @@ const items = ['One', 'Two', 'Three', 'Four', 'Five', 'Six']
 <script>
   import { autoReveal } from '@samline/reveal'
   import { preview } from '../../shared/lib/preview'
+  import { scrollBox } from './_scroll'
 
   // Reset (from the gallery) runs the cleanup and starts this again at zero.
   preview('events', root => {
@@ -44,5 +45,7 @@ const items = ['One', 'Two', 'Three', 'Four', 'Five', 'Six']
       document.removeEventListener('reveal:end', onEnd)
       controller.destroy()
     }
+  }, {
+    'All six items': root => scrollBox(root),
   })
 </script>
