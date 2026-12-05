@@ -105,6 +105,7 @@ const tiles = Array.from({ length: 12 }, (_, i) => i + 1)
     display: inline-flex;
     align-items: center;
     gap: 0.5rem;
+    min-height: 2.75rem;
   }
   .tiles {
     list-style: none;
@@ -113,8 +114,5 @@ const tiles = Array.from({ length: 12 }, (_, i) => i + 1)
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: 0.75rem;
-  }
-  .item {
-    text-align: center;
   }
 </style>

@@ -7,7 +7,7 @@ export default [
     tab: 'Cascade',
     title: 'Cascade a grid as it scrolls in',
     description:
-      'data-reveal-stagger on the container delays each item that enters with the others, in document order. Items already in view on load are never hidden.',
+      'Scroll the box: the items enter one after another. data-reveal-stagger on the container delays each item that enters with the others, in document order. Items already in view on load are never hidden.',
     files: {
       html: `<div id="page" tabindex="0" role="region" aria-label="Scrollable page">
   <p class="spacer">Scroll down</p>
@@ -23,7 +23,7 @@ export default [
       css: `#page { height: 16rem; overflow-y: auto; padding: 1rem; border: 1px solid #ccc; }
 .spacer { min-height: 24rem; margin: 0; }
 .grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(8rem, 1fr)); gap: 0.75rem; }
-.grid li { padding: 1.25rem; border: 1px solid #ccc; }`,
+.grid li { padding: 1.25rem; background: #f3f3f3; }`,
       js: `// The box scrolls instead of the page, so pass it as the root.
 // Called before the DOM is ready, this replaces the automatic start.
 Reveal.auto({ root: document.querySelector('#page') })`,
@@ -39,7 +39,7 @@ autoReveal({ root: document.querySelector('#page') })`,
     tab: 'Effects',
     title: 'Every effect, replayed on each entry',
     description:
-      'The value of data-reveal picks the effect. data-reveal-repeat hides an element again when it leaves, so it plays every time it comes back.',
+      'Scroll the box down and back up to see each effect play. The value of data-reveal picks the effect. data-reveal-repeat hides an element again when it leaves, so it plays every time it comes back.',
     files: {
       html: `<div id="page" tabindex="0" role="region" aria-label="Scrollable page">
   <p class="spacer">Scroll down, then back up</p>
@@ -58,7 +58,7 @@ autoReveal({ root: document.querySelector('#page') })`,
 </div>`,
       css: `#page { height: 16rem; overflow-y: auto; display: grid; gap: 0.75rem; padding: 1rem; border: 1px solid #ccc; }
 .spacer { min-height: 24rem; margin: 0; }
-.item { padding: 1.25rem; border: 1px solid #ccc; --reveal-distance: 1.5rem; }`,
+.item { padding: 1.25rem; background: #f3f3f3; --reveal-distance: 1.5rem; }`,
       js: `Reveal.auto({ root: document.querySelector('#page') })`,
       esm: `import { autoReveal } from '@samline/reveal'
 import '@samline/reveal/style.css'
@@ -71,7 +71,7 @@ autoReveal({ root: document.querySelector('#page') })`,
     tab: 'Compose',
     title: 'Combine effects and pick an easing',
     description:
-      'Separate effects with spaces to combine them: data-reveal="up blur". data-reveal-easing picks a preset (smooth, snappy, spring, bounce). Use 800 to 1000 ms for spring and bounce.',
+      'Scroll the box down and back up to see the combinations. Separate effects with spaces to combine them: data-reveal="up blur". data-reveal-easing picks a preset (smooth, snappy, spring, bounce). Use 800 to 1000 ms for spring and bounce.',
     files: {
       html: `<div id="page" tabindex="0" role="region" aria-label="Scrollable page">
   <p class="spacer">Scroll down, then back up</p>
@@ -91,7 +91,7 @@ autoReveal({ root: document.querySelector('#page') })`,
       css: `#page { height: 16rem; overflow-y: auto; display: grid; gap: 0.75rem; padding: 1rem; border: 1px solid #ccc; }
 .spacer { min-height: 24rem; margin: 0; }
 .row { display: grid; grid-template-columns: repeat(auto-fill, minmax(8rem, 1fr)); gap: 0.75rem; }
-.item { padding: 1.25rem; border: 1px solid #ccc; --reveal-distance: 1.5rem; }`,
+.item { padding: 1.25rem; background: #f3f3f3; --reveal-distance: 1.5rem; }`,
       js: `Reveal.auto({ root: document.querySelector('#page') })`,
       esm: `import { autoReveal } from '@samline/reveal'
 import '@samline/reveal/style.css'
@@ -104,7 +104,7 @@ autoReveal({ root: document.querySelector('#page') })`,
     tab: 'Events',
     title: 'Count reveals with lifecycle events',
     description:
-      'reveal:show, reveal:end and reveal:hide bubble from the element, so one listener on document sees them all. detail.animated is false for elements shown without a transition.',
+      'Scroll the box and watch the count above it. reveal:show, reveal:end and reveal:hide bubble from the element, so one listener on document sees them all. detail.animated is false for elements shown without a transition.',
     files: {
       html: `<p id="status" role="status">Revealed 0 of 6</p>
 <div id="page" tabindex="0" role="region" aria-label="Scrollable page">
@@ -122,7 +122,7 @@ autoReveal({ root: document.querySelector('#page') })`,
 </button>`,
       css: `#page { height: 16rem; overflow-y: auto; display: grid; gap: 0.75rem; padding: 1rem; border: 1px solid #ccc; }
 .spacer { min-height: 24rem; margin: 0; }
-.item { padding: 1.25rem; border: 1px solid #ccc; }
+.item { padding: 1.25rem; background: #f3f3f3; }
 #reset { display: inline-flex; align-items: center; gap: 0.5rem; margin-top: 0.75rem; }`,
       js: `const page = document.querySelector('#page')
 const status = document.querySelector('#status')
@@ -176,7 +176,7 @@ document.querySelector('#reset').addEventListener('click', () => {
     tab: 'Controls',
     title: 'Show and hide from your own code',
     description:
-      'The controller returned by Reveal.auto() and autoReveal() has show() and hide(): show reveals now, with the transition and the cascade, even off screen; hide puts the elements back instantly. Reset starts over.',
+      'Press Show to reveal the items now, even off screen, and Hide to put them back, or scroll the box. The controller returned by Reveal.auto() and autoReveal() has show() and hide(): show reveals now, with the transition and the cascade, even off screen; hide puts the elements back instantly. Reset starts over.',
     files: {
       html: `<div class="controls">
   <button id="show" type="button">Show</button>
@@ -197,7 +197,7 @@ document.querySelector('#reset').addEventListener('click', () => {
 #reset { display: inline-flex; align-items: center; gap: 0.5rem; }
 #page { height: 16rem; overflow-y: auto; display: grid; gap: 0.75rem; padding: 1rem; border: 1px solid #ccc; }
 .spacer { min-height: 24rem; margin: 0; }
-.item { padding: 1.25rem; border: 1px solid #ccc; }`,
+.item { padding: 1.25rem; background: #f3f3f3; }`,
       js: `const page = document.querySelector('#page')
 let controller = Reveal.auto({ root: page, stagger: 80 })
 
@@ -227,7 +227,7 @@ document.querySelector('#reset').addEventListener('click', () => {
     tab: 'Presets',
     title: 'Name your effects with presets and CSS',
     description:
-      'presets maps a data-reveal name to per-element options: its effect, duration, delay and more. Any other data-reveal value is left alone, so your own CSS can define an effect, and it fades when you define none.',
+      'Scroll the box down and back up. presets maps a data-reveal name to per-element options: its effect, duration, delay and more. Any other data-reveal value is left alone, so your own CSS can define an effect, and it fades when you define none.',
     files: {
       html: `<div id="page" tabindex="0" role="region" aria-label="Scrollable page">
   <p class="spacer">Scroll down, then back up</p>
@@ -238,7 +238,7 @@ document.querySelector('#reset').addEventListener('click', () => {
 </div>`,
       css: `#page { height: 16rem; overflow-y: auto; display: grid; gap: 0.75rem; padding: 1rem; border: 1px solid #ccc; }
 .spacer { min-height: 24rem; margin: 0; }
-.item { padding: 1.25rem; border: 1px solid #ccc; }
+.item { padding: 1.25rem; background: #f3f3f3; }
 /* An effect of your own: the script leaves the value alone. */
 [data-reveal~='tilt'][data-reveal-state='pending'] { rotate: 8deg; }`,
       js: `// Called before the DOM is ready, this replaces the automatic start.
@@ -266,7 +266,7 @@ autoReveal({
     tab: 'Conditions',
     title: 'Per-element conditions',
     description:
-      'data-reveal-media only animates while a media query matches, data-reveal-threshold waits for more of the element, and data-reveal-reduced="fade" keeps only a fade, instead of nothing, for visitors who prefer reduced motion.',
+      'Scroll the box to see which items animate. data-reveal-media only animates while a media query matches, data-reveal-threshold waits for more of the element, and data-reveal-reduced="fade" keeps only a fade, instead of nothing, for visitors who prefer reduced motion.',
     files: {
       html: `<div id="page" tabindex="0" role="region" aria-label="Scrollable page">
   <p class="spacer">Scroll down</p>
@@ -276,7 +276,7 @@ autoReveal({
 </div>`,
       css: `#page { height: 16rem; overflow-y: auto; display: grid; gap: 0.75rem; padding: 1rem; border: 1px solid #ccc; }
 .spacer { min-height: 24rem; margin: 0; }
-.item { padding: 1.25rem; border: 1px solid #ccc; }
+.item { padding: 1.25rem; background: #f3f3f3; }
 .tall { min-height: 8rem; }`,
       js: `Reveal.auto({ root: document.querySelector('#page') })`,
       esm: `import { autoReveal } from '@samline/reveal'
@@ -290,7 +290,7 @@ autoReveal({ root: document.querySelector('#page') })`,
     tab: 'Stagger',
     title: 'Choose where a cascade starts',
     description:
-      'data-reveal-stagger-from picks the origin (start, end, center, edges, random), data-reveal-stagger-grid measures rows and columns instead of a line, and data-reveal-stagger-ease spaces the gaps. Change a setting, scroll down and back up to replay it.',
+      'Choose an origin in From, an easing in Ease, or switch Grid, then scroll the box down and back up. data-reveal-stagger-from picks the origin (start, end, center, edges, random), data-reveal-stagger-grid measures rows and columns instead of a line, and data-reveal-stagger-ease spaces the gaps. Each change restarts the cascade.',
     files: {
       html: `<div class="controls">
   <label>From
@@ -328,10 +328,11 @@ autoReveal({ root: document.querySelector('#page') })`,
   </ul>
 </div>`,
       css: `.controls { display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: center; margin-bottom: 0.75rem; }
+.controls label { display: inline-flex; align-items: center; gap: 0.5rem; min-height: 2.75rem; }
 #page { height: 16rem; overflow-y: auto; padding: 1rem; border: 1px solid #ccc; }
 .spacer { min-height: 24rem; margin: 0; }
 #tiles { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.75rem; }
-#tiles li { padding: 1.25rem; border: 1px solid #ccc; text-align: center; }`,
+#tiles li { padding: 1.25rem; background: #f3f3f3; }`,
       js: `const page = document.querySelector('#page')
 const tiles = document.querySelector('#tiles')
 
@@ -374,7 +375,7 @@ start()`,
     tab: 'Split text',
     title: 'Reveal text word by word or character by character',
     description:
-      'data-reveal-split="words" or "chars" animates the text piece by piece with the element\'s effect. Screen readers get the original text, graphemes (accents, emoji with skin tone) and Japanese stay intact, and elements with links or buttons are revealed as a whole.',
+      'Scroll the box to see the text arrive piece by piece. data-reveal-split="words" or "chars" animates the text piece by piece with the element\'s effect. Screen readers get the original text, graphemes (accents, emoji with skin tone) and Japanese stay intact, and elements with links or buttons are revealed as a whole.',
     files: {
       html: `<div id="page" tabindex="0" role="region" aria-label="Scrollable page">
   <p class="spacer">Scroll down, then back up</p>
@@ -397,7 +398,7 @@ autoReveal({ root: document.querySelector('#page') })`,
     tab: 'Scrub',
     title: 'Follow the scroll position with CSS only',
     description:
-      'data-reveal-scrub ties the effect to the scroll position with a scroll-driven animation, no JavaScript involved. Browsers without animation-timeline show the content as is.',
+      'Scroll the box slowly: the effect follows your position. data-reveal-scrub ties the effect to the scroll position with a scroll-driven animation, no JavaScript involved. Browsers without animation-timeline show the content as is.',
     files: {
       html: `<div id="page" tabindex="0" role="region" aria-label="Scrollable page">
   <p class="spacer">Scroll slowly</p>
@@ -409,7 +410,7 @@ autoReveal({ root: document.querySelector('#page') })`,
 <p id="support"></p>`,
       css: `#page { height: 16rem; overflow-y: auto; display: grid; gap: 0.75rem; padding: 1rem; border: 1px solid #ccc; }
 .spacer { min-height: 24rem; margin: 0; }
-.item { padding: 1.25rem; border: 1px solid #ccc; --reveal-range: entry 0% cover 40%; }`,
+.item { padding: 1.25rem; background: #f3f3f3; --reveal-range: entry 0% cover 40%; }`,
       js: `document.querySelector('#support').textContent = CSS.supports('(animation-timeline: view()) and (animation-range: entry)')
   ? 'Scroll-driven animations are supported here.'
   : 'This browser has no scroll-driven animations, so the content stays visible.'`,
