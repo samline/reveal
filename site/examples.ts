@@ -1,3 +1,4 @@
+import { exampleSelect } from '../shared/lib/example-select'
 // Copyable files load the published browser bundle and stylesheet
 // (window.Reveal starts on its own); the previews in examples/*.astro import
 // the package itself.
@@ -329,6 +330,7 @@ autoReveal({ root: document.querySelector('#page') })`,
 </div>`,
       css: `.controls { display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: center; margin-bottom: 0.75rem; }
 .controls label { display: inline-flex; align-items: center; gap: 0.5rem; min-height: 2.75rem; }
+${exampleSelect('.controls select')}
 #page { height: 16rem; overflow-y: auto; padding: 1rem; border: 1px solid #ccc; }
 .spacer { min-height: 24rem; margin: 0; }
 #tiles { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.75rem; }
